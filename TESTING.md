@@ -4,7 +4,7 @@
 
 - Los tests siguen el patrón **Given / When / Then**: comentarios `// Given`, `// When`, `// Then` y un
   nombre descriptivo entre backticks.
-- Ejemplo de nombre: `` `given a valid cached area when refreshing then it does not call the network` ``.
+- Ejemplo de nombre: `` `given a valid cached callsign when searching then it does not call the network` ``.
 - La preparación común va en `@BeforeTest`; la limpieza, si hace falta, en `@AfterTest`.
 - Son **deterministas**: sin red real, sin ubicación real, sin `delay` ni `Thread.sleep` reales y sin
   reloj del sistema.
@@ -38,7 +38,7 @@ capa fina sobre el SDK y se verifica a mano. Todo lo que depende de la ubicació
 
 | Pieza | Ubicación | Doble de prueba | Obligatorio |
 |---|---|---|---|
-| Reglas puras de domain (`NearbyArea`, `FlightPhase`, indicativo de ruta, unidades) | `test/.../domain/...` | Ninguno | Sí |
+| Reglas puras de domain (`CallsignQuery`, `NearbyArea`, `FlightPhase`, indicativo de ruta, unidades) | `test/.../domain/...` | Ninguno | Sí |
 | Use cases | `test/.../domain/usecase` | Ports mockeados con MockK | **Sí** |
 | `TtlCache` | `test/.../data/cache` | `TestTimeSource` | **Sí** |
 | Repositorios | `test/.../data/repository` | Servicio mockeado con MockK, caché real y `TestTimeSource` | **Sí** |
@@ -51,6 +51,8 @@ capa fina sobre el SDK y se verifica a mano. Todo lo que depende de la ubicació
 
 **Reglas puras (SPEC-0001 y SPEC-0002):**
 
+- `CallsignQuery`: normalización (espacios, minúsculas), validación (vacía, 1 carácter, caracteres no
+  permitidos, más de 8) y relleno con ceros (`IBE654` → `IBE0654`; `IBB8AQ` y `P1` no aplican).
 - Redondeo y clave de `NearbyArea`.
 - Conversión de km a NM y filtro por radio.
 - Umbrales de fase de vuelo (±300 exactos).
@@ -60,16 +62,25 @@ capa fina sobre el SDK y se verifica a mano. Todo lo que depende de la ubicació
 **Caché (ADR-0004):**
 
 - Un acierto dentro del TTL devuelve el valor **sin llamar a la red** (`coVerify(exactly = 0)`).
-- Tras el TTL (`timeSource += 60.seconds`), va a red y **se actualiza** con el nuevo valor.
-- El límite exacto: a los 59 s la entrada es válida y a los 60 s ha caducado.
-- La clave es la zona: dos ubicaciones que redondean igual comparten entrada; una que redondea distinto
-  va a red.
+- Tras el TTL (`timeSource += 2.minutes`), va a red y **se actualiza** con el nuevo valor.
+- El límite exacto: a 1:59 la entrada es válida y a 2:00 ha caducado.
+- Clave por query normalizada: `" ibe 654 "` y `"IBE654"` comparten entrada. Clave por zona: dos
+  ubicaciones que redondean igual la comparten y una que redondea distinto va a red.
+- La búsqueda con segundo intento con ceros se cachea bajo la clave del texto normalizado: repetirla no
+  hace ninguna petición.
 - Un error de red no se cachea: el refresco siguiente vuelve a llamar.
 - Una lista vacía sí se cachea, y en rutas, «sin ruta» (404) también.
 - Con el número máximo de entradas alcanzado, se descarta la más antigua.
 
 **Cancelación (ADR-0005), con `StandardTestDispatcher` y tiempo virtual:**
 
+- **Una búsqueda lenta anterior nunca llega a la UI.** La búsqueda A responde a los 2 s; a los 500 ms el
+  usuario busca B, que responde a los 100 ms. La UI pasa a Loading y después a Success con B, y A no
+  aparece nunca, ni siquiera avanzando el reloj más allá de los 2 s.
+- El debounce: dos cambios en menos de 300 ms provocan una sola búsqueda. Search con el teclado lanza
+  la búsqueda de inmediato. Repetir la misma query normalizada no la relanza; Reintentar sí.
+- «Volver al radar» o vaciar la caja cancela la búsqueda en curso.
+- Buscar **no** cancela el refresco del radar en curso.
 - **Un refresco lento anterior nunca llega a la UI.** El refresco A responde a los 2 s; a los 500 ms
   llega el refresco B, que responde a los 100 ms. La UI muestra B, y A no aparece nunca, ni siquiera
   avanzando el reloj más allá de los 2 s.
@@ -80,6 +91,7 @@ capa fina sobre el SDK y se verifica a mano. Todo lo que depende de la ubicació
 
 **Estados:**
 
+- Búsqueda: idle, query inválida (sin llamada), loading, vacío, error y éxito; cambio de modo.
 - Radar: permiso necesario, permiso denegado, localizando, cargando, vacío, error (de ubicación y de
   datos) y éxito. La lista sigue visible mientras se refresca.
 - Detalle: cargando, cargado, no encontrado, error, y la ruta y la foto de forma independiente.
@@ -105,6 +117,7 @@ capa fina sobre el SDK y se verifica a mano. Todo lo que depende de la ubicació
 ```text
 fixtures/
 ├── adsblol/
+│   ├── callsign_ibe0654.json     ← /v2/callsign/IBE0654: 1 avión en vuelo (IBE654 sin el cero devolvió "ac": [])
 │   ├── point_madrid.json         ← /v2/point/40.4719/-3.5626/15: 13 aviones con dst/dir, 7 en tierra (incluido un vehículo "P1")
 │   ├── hex_348383.json           ← /v2/hex: telemetría completa (tas, mach, wd/ws, mag_heading)
 │   ├── aircraft_edge_cases.json  ← 5 aviones reales de /v2/type/A320: "alt_baro":"ground", uno sin "flight"

@@ -1,4 +1,4 @@
-# ADR-0005 - Cancelación de consultas con `flatMapLatest`
+# ADR-0005 - Cancelación de búsquedas y refrescos con `flatMapLatest`
 
 ## Estado
 
@@ -6,85 +6,98 @@ Propuesta — 2026-12-01
 
 ## Contexto
 
-Cada refresco del radar es una cadena asíncrona: obtener la ubicación, consultar adsb.lol y cargar las
-rutas de las tarjetas. Si el usuario refresca, concede el permiso o pulsa Reintentar mientras hay otra
-cadena en curso:
+La prueba exige que, si el usuario hace una búsqueda nueva antes de que termine la anterior, la petición
+en curso **se cancele** y **no se muestren** resultados de búsquedas anteriores. Es uno de los puntos que
+más pesan en la evaluación.
 
-- La anterior **debe cancelarse** entera: ubicación, petición HTTP y rutas.
-- Sus resultados **no deben mostrarse nunca**, aunque lleguen más tarde que los de la nueva.
+En overHead hay dos cadenas asíncronas con el mismo problema:
+
+- **Búsqueda por indicativo**: debounce, red y, si sale vacía, un posible segundo intento con ceros.
+- **Refresco del radar**: ubicación, red y rutas de las tarjetas.
 
 ## Decisión
 
-`RadarViewModel` modela los refrescos como un **flujo de peticiones**. El estado es una función de ese
-flujo:
+`MainViewModel` modela cada cadena como un **flujo de peticiones** con `flatMapLatest`. Son **dos flujos
+independientes**: buscar no cancela el radar ni al revés.
 
 ```kotlin
-private val refreshRequests = MutableSharedFlow<RefreshTrigger>(
-    replay = 1,
-    onBufferOverflow = BufferOverflow.DROP_OLDEST,
-)
+// ── Búsqueda ───────────────────────────────────────────────────────────────
+private val queryText = MutableStateFlow("")                               // lo que se escribe
+private val submits = MutableSharedFlow<String>(extraBufferCapacity = 1)   // IME «Search»
+private val searchRetries = MutableStateFlow(0)                            // «Reintentar»
 
-val uiState: StateFlow<RadarUiState> =
+private val searchState: Flow<SearchState> =
+    merge(
+        queryText.debounce { if (it.isBlank()) 0L else 300L },  // vaciar o «Volver al radar» es inmediato
+        submits,                                                // el IME no espera al debounce
+    )
+        .map(CallsignQuery::parse)                                // normaliza y valida (domain)
+        .distinctUntilChanged()                                   // misma query normalizada → nada
+        .combine(searchRetries) { query, _ -> query }             // Reintentar re-emite la misma query
+        .flatMapLatest { query -> searchFlow(query) }             // ← cancela la búsqueda anterior
+
+// ── Radar ──────────────────────────────────────────────────────────────────
+private val refreshRequests = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = DROP_OLDEST)
+
+private val radarState: Flow<RadarState> =
     refreshRequests
-        .flatMapLatest { trigger -> refreshFlow(trigger) }   // ← cancela la cadena anterior
-        .scan(RadarUiState(), ::reduce)                       // mantiene la lista visible durante el refresco (RN-8)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RadarUiState())
+        .flatMapLatest { refreshFlow() }                          // ← cancela el refresco anterior
+        .scan(RadarState.Loading, ::reduceRadar)                  // mantiene la lista durante el refresco
 
-private fun refreshFlow(trigger: RefreshTrigger): Flow<RadarPartial> = flow {
-    emit(RadarPartial.Started)
-    when (val result = getNearbyAircraft()) {                // suspend: ubicación + red
-        is Result.Failure -> emit(RadarPartial.Failed(result.error))
-        is Result.Success -> {
-            emit(RadarPartial.Loaded(result.value))
-            emitAll(routesFlow(result.value))                // rutas en paralelo, máximo 4 a la vez
-        }
-    }
-}
+val uiState: StateFlow<MainUiState> =
+    combine(queryText, searchState, radarState, ::toUiState)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState())
 ```
 
 *(Esquema orientativo: la forma exacta se ajusta en la fase de presentación y la cubren los tests.)*
 
-**Por qué la consulta vieja no puede emitir.** Cuando llega un `RefreshTrigger` nuevo, `flatMapLatest`
-**cancela la corrutina del flujo interior anterior** antes de suscribirse al nuevo:
+**Por qué una búsqueda (o un refresco) vieja no puede emitir.** Cuando llega un elemento nuevo,
+`flatMapLatest` **cancela la corrutina del flujo interior anterior** antes de suscribirse al nuevo:
 
-1. La espera de ubicación (`suspendCancellableCoroutine` + `CancellationToken` de Play Services,
-   ADR-0007) cancela la petición al proveedor.
-2. La llamada `suspend` de Retrofit cancela el `Call` de OkHttp.
-3. Las cargas de ruta en curso, hijas del mismo flujo, se cancelan con él.
-4. Aunque una respuesta llegase en ese instante, el `emit` de un flujo cancelado lanza
-   `CancellationException`, de modo que nunca llega al estado.
-5. En `data`, `CancellationException` se relanza siempre (RULES.md §Errores).
+1. La llamada `suspend` de Retrofit recibe la cancelación y **cancela la petición HTTP** de OkHttp.
+2. En el radar, también se cancelan la espera de ubicación (`CancellationToken` de Play Services,
+   ADR-0007) y las cargas de rutas hijas.
+3. Aunque la respuesta llegase justo en ese instante, el `emit` de un flujo cancelado lanza
+   `CancellationException`, de modo que el resultado viejo nunca llega al estado.
+4. En `data`, `CancellationException` se relanza siempre (RULES.md §Errores).
 
 Es **cancelación por construcción**: no hay `Job`s guardados ni comprobaciones de «¿sigue siendo la
 última?».
 
-En el **detalle** se aplica el mismo principio de forma más simple: ruta y foto son hijas de
-`viewModelScope` y se cancelan al salir de la pantalla.
+**El debounce de 300 ms** evita una petición por tecla y protege el cupo de adsb.lol (ADR-0006), que
+además solo admite coincidencia exacta.
+
+**El texto del campo** (`queryText`) se expone sin debounce, para no perder caracteres. El debounce solo
+afecta a cuándo se busca.
+
+En el **detalle**, la ruta y la foto son hijas de `viewModelScope` y se cancelan al salir de la
+pantalla.
 
 ## Alternativas consideradas
 
-1. **`Job` manual** (`refreshJob?.cancel(); refreshJob = launch { … }`). Funciona, pero hay que cancelar
-   en cada camino y el orden de cancelar y escribir el estado es propenso a carreras.
-2. **Descartar respuestas viejas por id de petición**. Oculta el resultado, pero **no cancela** la
-   petición: consume red y cupo igualmente.
-3. **Ignorar refrescos mientras hay uno en curso** (deshabilitar el botón). Más simple, pero si la
-   ubicación ha cambiado o la consulta se ha quedado colgada, el usuario no puede forzar una nueva.
+1. **`Job` manual** (`searchJob?.cancel(); searchJob = launch { … }`). Funciona, pero hay que cancelar
+   en cada camino, y el orden de cancelar y escribir el estado es propenso a carreras.
+2. **Descartar respuestas viejas por id de petición**. Oculta el resultado, pero **no cancela la
+   petición**, que sigue consumiendo red y cupo. No cumple la prueba.
+3. **`collectLatest` dentro de `init`** escribiendo un `MutableStateFlow`. Es equivalente en
+   cancelación, pero mezcla recoger y escribir. `flatMapLatest` + `stateIn` deja el estado como una
+   función de las entradas.
 4. **`flatMapLatest` (elegida)**.
 
 ## Consecuencias
 
 **Positivas**
 
-- Se explica en una frase: «cada refresco cancela el anterior por construcción».
-- Se puede testear con tiempo virtual: un refresco A lento y uno B rápido, comprobando que A nunca llega
-  a la UI (TESTING.md §3).
+- Se explica en una frase: «cada búsqueda nueva cancela la anterior por construcción».
+- Se puede testear con tiempo virtual: una búsqueda lenta A y una rápida B, comprobando que A nunca
+  aparece. Lo mismo con los refrescos (TESTING.md §3).
 
 **Negativas**
 
-- `flatMapLatest` requiere `@OptIn(ExperimentalCoroutinesApi::class)`. Es una API estable en la práctica
-  y de uso muy extendido.
+- `flatMapLatest` y `debounce` requieren `@OptIn` (`ExperimentalCoroutinesApi` y `FlowPreview`). Son
+  APIs estables en la práctica y de uso muy extendido.
 
 ## Referencias
 
-- SPEC-0001 RF-8, RF-9, RNF-1 y RN-8. ADR-0007. AGENTS.md §14.
+- SPEC-0001 RF-3, RF-8, RF-10, RF-16, RNF-1 y RN-8. ADR-0007. AGENTS.md §14.
 - https://developer.android.com/kotlin/flow

@@ -5,7 +5,8 @@ Data, Domain y Presentation separadas por **paquetes** (ADR-0001).
 
 La app tiene dos pantallas:
 
-- **Radar**: un radar orientativo más una tarjeta por cada vuelo cercano.
+- **Principal**: un radar orientativo, la caja «Búsqueda por ICAO» y una tarjeta por vuelo (cercano o
+  encontrado). Al buscar, el radar se pliega.
 - **Detalle**: los datos de un vuelo, su ruta y su foto.
 
 ---
@@ -22,9 +23,10 @@ La app tiene dos pantallas:
 │   │   │   │   ├── MainActivity.kt            ← @AndroidEntryPoint, edge-to-edge, NavHost
 │   │   │   │   │
 │   │   │   │   ├── domain/                    ← Kotlin puro
+│   │   │   │   │   ├── query/                 ← CallsignQuery (normalización y validación del indicativo)
 │   │   │   │   │   ├── model/                 ← Aircraft, Altitude, GeoPoint, NearbyArea, Route, Airport, AircraftPhoto
 │   │   │   │   │   ├── repository/            ← Ports: AircraftRepository, RouteRepository, PhotoRepository, LocationRepository
-│   │   │   │   │   ├── usecase/               ← GetNearbyAircraftUseCase, GetAircraftUseCase, GetRouteUseCase, GetPhotoUseCase
+│   │   │   │   │   ├── usecase/               ← GetNearbyAircraftUseCase, SearchFlightUseCase, GetAircraftUseCase, GetRouteUseCase, GetPhotoUseCase
 │   │   │   │   │   └── error/                 ← DataError, LocationError, NearbyError, DetailError
 │   │   │   │   │
 │   │   │   │   ├── data/
@@ -35,7 +37,7 @@ La app tiene dos pantallas:
 │   │   │   │   │   └── repository/            ← Implementaciones de los ports
 │   │   │   │   │
 │   │   │   │   ├── presentation/
-│   │   │   │   │   ├── radar/                 ← RadarScreen, RadarContent, RadarViewModel, RadarUiState
+│   │   │   │   │   ├── main/                  ← MainScreen, MainContent, MainViewModel, MainUiState (radar + búsqueda)
 │   │   │   │   │   ├── detail/                ← DetailScreen, DetailContent, DetailViewModel, DetailUiState
 │   │   │   │   │   ├── navigation/            ← Rutas type-safe + NavHost
 │   │   │   │   │   ├── components/            ← RadarScope, FlightCard, estados de pantalla, formateadores
@@ -150,16 +152,32 @@ di ──→ todas (construye el grafo)
 
 ## 4. Flujos principales
 
+### Búsqueda por indicativo (SPEC-0001)
+
+```text
+MainContent ──onQueryChange / onSearch / onRetry / onBackToRadar──▶ MainViewModel
+                                                              │  queryText + debounce(300 ms) + submits
+                                                              │  + distinctUntilChanged + flatMapLatest  (ADR-0005)
+                                                              ▼
+                                                  CallsignQuery.parse  → inválida: ayuda, sin red
+                                                  SearchFlightUseCase
+                                                    1. AircraftRepository.byCallsign(query)
+                                                          ├─ TtlCache válida ──▶ resultado (sin red)
+                                                          └─ si no ──▶ /v2/callsign ──▶ mapper ──▶ caché
+                                                    2. vacío y pocas cifras → un reintento con ceros (IBE654 → IBE0654)
+                                                    3. filtro «en vuelo» + orden
+```
+
 ### Radar (SPEC-0001)
 
 ```text
-RadarContent ──onRefresh / onRetry / onPermissionResult──▶ RadarViewModel
+MainContent ──onRefresh / onRetry / onPermissionResult──▶ MainViewModel
                                                               │  refreshRequests (SharedFlow)
                                                               │  + flatMapLatest            (ADR-0005)
                                                               ▼
                                                   GetNearbyAircraftUseCase
                                                     1. LocationRepository.currentLocation()   (ADR-0007)
-                                                    2. NearbyArea.around(location, 25 km)     → clave de caché
+                                                    2. NearbyArea.around(location, 50 km)     → clave de caché
                                                     3. AircraftRepository.nearby(area)
                                                           ├─ TtlCache válida ──▶ resultado (sin red)
                                                           └─ si no ──▶ /v2/point ──▶ mapper ──▶ caché
@@ -169,9 +187,13 @@ RadarContent ──onRefresh / onRetry / onPermissionResult──▶ RadarViewMo
                                                   GetRouteUseCase ──▶ RouteRepository (caché de sesión)
 ```
 
-Cada refresco nuevo **cancela por construcción** el anterior: `flatMapLatest` cancela tanto la petición
-de ubicación como la llamada HTTP y las cargas de ruta en curso. Ningún resultado viejo puede llegar al
-`UiState` (ADR-0005).
+Cada búsqueda nueva cancela la anterior y cada refresco nuevo cancela el anterior, **por
+construcción**. Son dos flujos independientes:
+
+- En la búsqueda, `flatMapLatest` cancela la llamada HTTP en curso.
+- En el radar, cancela además la petición de ubicación y las cargas de ruta pendientes.
+
+Ningún resultado viejo puede llegar al `UiState` (ADR-0005).
 
 ### Detalle (SPEC-0002)
 
@@ -179,7 +201,7 @@ de ubicación como la llamada HTTP y las cargas de ruta en curso. Ningún result
 NavHost ──Detail(hex)──▶ DetailViewModel (SavedStateHandle["hex"])
                               ├─ GetAircraftUseCase(hex)   → índice en memoria; si no está, /v2/hex/{hex}
                               │        └─ con el avión cargado, en paralelo (async):
-                              ├─ GetRouteUseCase(callsign) → caché de rutas (ya cargada desde el radar) o red
+                              ├─ GetRouteUseCase(callsign) → caché de rutas (ya cargada por las tarjetas) o red
                               └─ GetPhotoUseCase(hex)      → planespotters
 ```
 
@@ -204,5 +226,5 @@ igual.
 
 - ADR-0001 (módulo único), ADR-0002 (Hilt), ADR-0003 (Retrofit), ADR-0004 (caché), ADR-0005
   (cancelación), ADR-0006 (adsb.lol) y ADR-0007 (ubicación).
-- SPEC-0001 (radar) y SPEC-0002 (detalle).
+- SPEC-0001 (pantalla principal: radar y búsqueda) y SPEC-0002 (detalle).
 - AGENTS.md §2, §4 y §5.

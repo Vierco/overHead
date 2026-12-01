@@ -52,8 +52,9 @@ pesa en el APK (AGENTS.md §3).
   sueltas en otro sitio.
 - El User-Agent de planespotters (`overHead/<versionName> (+https://github.com/Vierco/overHead)`) lo
   añade un interceptor **exclusivo** de ese cliente (SPEC-0002).
-- **Sin reintentos automáticos**: el límite de adsb.lol no lo permite (ADR-0006). Reintentar es una
-  acción explícita del usuario.
+- **Sin reintentos automáticos** por error: el límite de adsb.lol no lo permite (ADR-0006). Reintentar
+  es una acción explícita del usuario. La única excepción es el segundo intento con ceros de una
+  búsqueda vacía (SPEC-0001 RN-13), que no responde a un error sino a una regla de formato.
 - **Sin polling.** Los datos se refrescan solo cuando el usuario lo pide (al abrir, deslizar,
   pulsar el botón o Reintentar).
 - Los DTOs se quedan en `data/remote`.
@@ -98,8 +99,9 @@ pesa en el APK (AGENTS.md §3).
 
 - Detalles en AGENTS.md §13 y ADR-0004.
 - `TtlCache` está en memoria, es `@Singleton` y protege el mapa con un `Mutex`.
-- Vuelos cercanos: la clave es `NearbyArea.cacheKey` (posición redondeada + radio, `"40.47,-3.56,25"`)
-  y el TTL, **60 s**.
+- Caché **por query** con TTL de **2 minutos** (`QUERY_CACHE_TTL`):
+  - Búsqueda: la clave es el indicativo normalizado (`CALLSIGN:IBE654`).
+  - Radar: la clave es la zona (`AREA:40.47,-3.56,50`).
 - Rutas: la clave es el indicativo normalizado, con TTL de sesión (6 h). Se cachea también «sin
   ruta».
 - Cada TTL se define en una única constante.
@@ -115,7 +117,8 @@ pesa en el APK (AGENTS.md §3).
   en clases testeables.
 - Prohibido `GlobalScope`. Los ViewModels usan `viewModelScope`.
 - Los `MutableStateFlow` son privados y se expone `StateFlow` con `asStateFlow()`.
-- La cancelación de los refrescos se resuelve con `flatMapLatest` (ADR-0005). No se gestionan `Job`s
+- La cancelación de las búsquedas y de los refrescos se resuelve con `flatMapLatest`, en dos flujos
+  independientes (ADR-0005). La búsqueda usa además un debounce de 300 ms. No se gestionan `Job`s
   a mano.
 - Las rutas de las tarjetas se cargan en paralelo con un máximo de 4 simultáneas (`Semaphore`).
 - Las tareas independientes del detalle (ruta y foto) se lanzan con `async` en paralelo dentro del

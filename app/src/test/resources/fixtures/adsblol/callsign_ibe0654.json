@@ -1,0 +1,9 @@
+{"ac":[
+{"hex":"347453","type":"adsb_icao","flight":"IBE0654 ","r":"EC-NZP","t":"A20N","alt_baro":4775,"alt_geom":5350,"gs":235.1,"ias":219,"tas":234,"mach":0.360,"wd":36,"ws":2,"track":285.04,"track_rate":0.00,"roll":-0.18,"mag_heading":284.94,"true_heading":285.71,"baro_rate":-768,"geom_rate":-768,"squawk":"1000","category":"A3","nav_qnh":1027.2,"nav_altitude_mcp":4992,"nav_heading":284.77,"lat":40.327789,"lon":-3.346619,"nic":8,"rc":186,"seen_pos":0.000,"version":2,"nic_baro":1,"nac_p":9,"nac_v":1,"sil":3,"sil_type":"perhour","gva":2,"sda":3,"alert":0,"spi":0,"mlat":[],"tisb":[],"messages":152389,"seen":0.0,"rssi":-3.1}
+]
+,"msg": "No error"
+,"now": 1796155565501
+,"total": 1
+,"ctime": 1796155565501
+,"ptime": 0
+}

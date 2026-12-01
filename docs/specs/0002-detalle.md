@@ -6,13 +6,13 @@ Draft
 
 ## Contexto
 
-Al pulsar una tarjeta (o un avión del radar) en SPEC-0001, la app abre el detalle del vuelo. La maqueta
-de Stitch (`DetailScreen`) es orientativa: foto del avión, tarjeta de ruta y bloque de telemetría. Solo
-se muestra **lo que dan las APIs**.
+La app abre el detalle de un vuelo al pulsar una tarjeta de la pantalla principal (SPEC-0001), sea del
+radar o de la búsqueda, o un avión del radar. La maqueta de Stitch (`DetailScreen`) es orientativa: foto
+del avión, tarjeta de ruta y bloque de telemetría. Solo se muestra **lo que dan las APIs**.
 
 La navegación transporta **solo el hex ICAO** (AGENTS.md §5). El detalle recupera el avión del
-**último resultado del radar**, que está en memoria. Si ya no está, por ejemplo porque Android mató el
-proceso, lo pide a `/v2/hex/{hex}`.
+**último resultado del radar o de la búsqueda**, que está en memoria. Si ya no está, por ejemplo porque
+Android mató el proceso, lo pide a `/v2/hex/{hex}`.
 
 Comportamiento verificado contra las APIs reales el 2026-12-01:
 
@@ -45,7 +45,7 @@ Aparecen en la maqueta, pero no se implementan:
 
 ## Usuarios / actores
 
-- **Usuario**, que llega desde el radar.
+- **Usuario**, que llega desde la pantalla principal (radar o búsqueda).
 - **adsb.lol** (solo si el avión no está en memoria), **vrs-standing-data.adsb.lol** y
   **planespotters.net**.
 
@@ -54,12 +54,12 @@ Aparecen en la maqueta, pero no se implementan:
 - **RF-1**: La ruta de navegación es `Detail(hex: String)`. `DetailViewModel` lee el hex de
   `SavedStateHandle`.
 - **RF-2**: El avión se obtiene con `GetAircraftUseCase(hex)`:
-  1. Primero del **índice en memoria** del último resultado del radar, que incluye su distancia al
-     usuario.
+  1. Primero del **índice en memoria** de los últimos resultados del radar y de la búsqueda. Si viene
+     del radar, incluye su distancia al usuario.
   2. Si no está, de **`/v2/hex/{hex}`**. En ese caso no hay distancia: se muestra «—».
   3. Si tampoco aparece ahí, el estado es **No encontrado**.
-- **RF-3**: La **cabecera** muestra el botón «Radar» para volver y, como título, el indicativo, la
-  matrícula o el hex, por ese orden de preferencia.
+- **RF-3**: La **cabecera** muestra el botón «Volver», que regresa a la pantalla principal en el modo
+  en que estaba, y como título el indicativo, la matrícula o el hex, por ese orden de preferencia.
 - **RF-4**: **Foto** (`thumbnail_large`) con la atribución **«Foto: {photographer}»** debajo. Al
   pulsarla se abre `link` en el navegador.
 - **RF-5**: **Tarjeta de ruta**:
@@ -75,7 +75,7 @@ Aparecen en la maqueta, pero no se implementan:
 |---|---|---|
 | Altitud | `34.000 ft` | Nivel de vuelo `FL340`; tasa vertical y fase (`↑ +1.200 fpm · Ascenso`) |
 | Velocidad respecto al suelo | `465 kt (861 km/h)` | TAS `440 kt` · Mach `0,78` · Viento `260° / 24 kt` |
-| Distancia a ti | `4,2 km` | Solo si viene del radar |
+| Distancia a ti | `4,2 km` | Solo si viene del radar (no en búsqueda ni tras `/v2/hex`) |
 | Rumbo | `042° (Noreste)` | Rumbo magnético si existe `mag_heading`; si no, `track` |
 | Identificación | Matrícula · tipo ICAO · hex | — |
 
@@ -85,7 +85,7 @@ Aparecen en la maqueta, pero no se implementan:
 
 - **RNF-1**: La ruta y la foto se lanzan con `async` en `viewModelScope`. El fallo de una no cancela la
   otra: ambas devuelven `Result` y nunca lanzan.
-- **RNF-2**: La ruta se busca primero en la **caché de rutas de sesión** que ya llenó el radar
+- **RNF-2**: La ruta se busca primero en la **caché de rutas de sesión** que ya llenaron las tarjetas de la pantalla principal
   (ADR-0004), así que normalmente no hay petición.
 - **RNF-3**: El cliente de planespotters añade su User-Agent con un interceptor propio. Los clientes de
   adsb.lol no lo llevan.
@@ -99,10 +99,13 @@ Aparecen en la maqueta, pero no se implementan:
 
 - **RN-1 (validación del hex)**: `^~?[0-9a-f]{6}$`, sin distinguir mayúsculas. Un hex inválido en la
   ruta de navegación lleva a **No encontrado** sin hacer ninguna petición.
-- **RN-2 (índice en memoria)**: `AircraftRepositoryImpl` mantiene un índice `hex → NearbyAircraft` del
-  **último** resultado del radar entregado, venga de caché o de red. Cada refresco con éxito lo
-  reemplaza.
-- **RN-3 (antigüedad)**: el detalle es una foto fija del último refresco del radar. No se actualiza solo.
+- **RN-2 (índice en memoria)**: `AircraftRepositoryImpl` mantiene un índice `hex → AircraftSnapshot`
+  (avión + distancia opcional) con el **último** resultado del radar **y** el último de la búsqueda,
+  vengan de caché o de red.
+  - Cada consulta con éxito reemplaza su parte del índice.
+  - Si un hex está en las dos, gana el del radar, porque lleva la distancia.
+- **RN-3 (antigüedad)**: el detalle es una foto fija de la última consulta (radar o búsqueda). No se
+  actualiza solo.
 - **RN-4 (ruta)**: como en SPEC-0001 RN-5 y RN-6. Origen = primer elemento de `_airports`; destino =
   último. Con menos de dos aeropuertos, no disponible. Un `404` significa **no disponible**, no error.
 - **RN-5 (foto)**: solo si el hex no empieza por `~`. Se usa `/pub/photos/hex/{hex}` y la primera foto
@@ -211,7 +214,7 @@ data class AircraftPhoto(val imageUrl: String, val photographer: String, val pag
 interface RouteRepository { suspend fun getRoute(callsign: String): Result<Route?, DataError> }
 interface PhotoRepository { suspend fun getPhoto(hex: String): Result<AircraftPhoto?, DataError> }
 
-class GetAircraftUseCase  // (hex) → Result<AircraftDetail, DetailError>; AircraftDetail = Aircraft + distanceKm?
+class GetAircraftUseCase  // (hex) → Result<AircraftSnapshot, DetailError>; AircraftSnapshot = Aircraft + distanceKm?
 class GetRouteUseCase     // (callsign) → Result<Route?, DataError>  (normaliza según SPEC-0001 RN-6)
 class GetPhotoUseCase     // (hex) → Result<AircraftPhoto?, DataError>; null sin petición si el hex empieza por "~"
 
@@ -260,7 +263,7 @@ sealed interface DetailError {
 
 ## Criterios de aceptación
 
-- **CA-1**: Al pulsar una tarjeta del radar se abre el detalle de ese avión.
+- **CA-1**: Al pulsar una tarjeta (del radar o de la búsqueda) se abre el detalle de ese avión.
 - **CA-2**: Se muestran foto atribuida, ruta estimada, altitud con FL, velocidad, distancia y rumbo
   cuando existen.
 - **CA-3**: Si falla la ruta o la foto, el resto del detalle se ve igual.

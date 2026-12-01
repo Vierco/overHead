@@ -110,11 +110,30 @@ borde `primary` de 2 dp.
   - Cada uno lleva una etiqueta `IBE3412 FL340`.
 - **Animación decorativa**: deriva lenta de los iconos en su rumbo (unos pocos dp, en bucle) y barrido
   suave. Solo visual (SPEC-0001 RF-3). Se **desactiva** si el sistema tiene las animaciones reducidas.
-- En las esquinas inferiores, `RANGO: 25 KM`.
-- Accesibilidad: el radar entero es **un elemento** con descripción («Radar: 3 aviones en 25 km. El más
+- En las esquinas inferiores, `RANGO: 50 KM`.
+- Accesibilidad: el radar entero es **un elemento** con descripción («Radar: 3 aviones en 50 km. El más
   cercano, IBE3412 a 4,2 km»). La lista de abajo es la vía accesible.
 
-### `FlightCard` (lista bajo el radar)
+### `CallsignSearchField` (entre el radar y las tarjetas)
+
+- Encima, la etiqueta **«Búsqueda por ICAO»** en `labelMedium` monoespaciada y `onSurfaceVariant`.
+- Debajo, un `OutlinedTextField` de una línea, ancho completo y radio `medium`:
+  - Placeholder «Indicativo, p. ej. IBE3412».
+  - Icono de lupa al inicio y botón de borrar al final cuando hay texto.
+  - `KeyboardCapitalization.Characters` e `ImeAction.Search`.
+- La ayuda de query inválida aparece como `supportingText` del campo, con color `error` e icono. No es
+  una pantalla de error.
+
+### Modo búsqueda: radar plegado y «Volver al radar»
+
+- Al haber texto, `RadarScope` se pliega con `AnimatedVisibility` (`shrinkVertically` + `fadeOut`), con
+  la duración por defecto de Material.
+- En su lugar aparece un botón tonal **«‹ Volver al radar»** (icono de radar + texto), de ancho
+  completo y alto mínimo de 48 dp.
+- Al pulsarlo, se vacía la caja, se oculta el teclado y el radar se despliega con la animación inversa.
+- Si el sistema tiene las animaciones reducidas, el cambio es instantáneo.
+
+### `FlightCard` (lista de vuelos cercanos o de resultados)
 
 - Tarjeta `surface`, radio `medium` y ancho completo. Toda la tarjeta es clicable, con un mínimo de
   48 dp.
@@ -125,8 +144,9 @@ borde `primary` de 2 dp.
     indicativo.
   - Línea 2: aerolínea · matrícula.
   - Fila de datos con etiqueta monoespaciada y valor: ALTITUD, VELOCIDAD, DISTANCIA (en `primary`) y
-    FASE (con color semántico, texto y flecha).
-- El vuelo más cercano lleva borde `primary` y una cinta «EN CABECERA».
+    FASE (con color semántico, texto y flecha). En modo búsqueda no hay DISTANCIA: la fila muestra
+    ALTITUD, VELOCIDAD y FASE.
+- En modo radar, el vuelo más cercano lleva borde `primary` y una cinta «EN CABECERA».
 - Semántica: un único elemento con descripción completa y rol de botón.
 
 ### Detalle
@@ -157,6 +177,9 @@ borde `primary` de 2 dp.
 | Vacío | Radar vacío + «Ningún avión sobre ti ahora mismo» + «Refrescar» |
 | Error | Icono + mensaje + «Reintentar» |
 | Éxito | Radar + lista |
+| Búsqueda: cargando | Indicador lineal bajo la caja |
+| Búsqueda: vacío | Icono + «IBE3412 no está en el aire ahora mismo» + pista «Usa el indicativo ICAO (IBE, no IB)» |
+| Búsqueda: error | Icono + mensaje + «Reintentar» |
 
 Siempre hay icono y texto: ningún estado se comunica solo con color.
 
@@ -180,6 +203,6 @@ Siempre hay icono y texto: ningún estado se comunica solo con color.
 1. Usar solo los roles de color de este documento, expuestos en `theme/`. Nunca un `Color(0x…)` fuera de
    `theme/`.
 2. Usar solo el spacing y los radios definidos aquí.
-3. Reutilizar `RadarScope`, `FlightCard` y los estados comunes antes de crear componentes nuevos.
+3. Reutilizar `RadarScope`, `CallsignSearchField`, `FlightCard` y los estados comunes antes de crear componentes nuevos.
 4. No implementar los elementos de las maquetas marcados como No objetivos en las specs.
 5. Si falta un token, proponerlo; no inventar valores permanentes.

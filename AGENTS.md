@@ -4,9 +4,14 @@
 
 ### overHead
 
-App Android que muestra los aviones que vuelan **encima del usuario**. Dos pantallas: un radar con una
-tarjeta por vuelo cercano y el detalle de un vuelo. Refresco manual (sin búsqueda por texto),
-cancelación de consultas en curso, caché en memoria con caducidad y tests.
+App Android que muestra los aviones que vuelan **encima del usuario** y permite **buscar un vuelo por su
+indicativo ICAO**. Dos pantallas:
+
+- **Principal**: radar, caja de búsqueda y una tarjeta por vuelo (cercano o encontrado).
+- **Detalle**: los datos de un vuelo.
+
+Incluye refresco manual, cancelación de búsquedas y consultas en curso, caché en memoria por query con
+caducidad, y tests. Es una prueba técnica: `docs/specs` recoge cómo se cumple cada requisito.
 
 ## 0. Regla principal
 
@@ -69,7 +74,8 @@ app/src/main/kotlin/<paquete>/
 ├── domain/                 ← Kotlin puro: el núcleo de la app
 │   ├── model/              ← Aircraft, AircraftDetail, Route…
 │   ├── repository/         ← Interfaces (ports) que implementa `data`, incluida la ubicación
-│   ├── usecase/            ← GetNearbyAircraftUseCase, GetAircraftUseCase…
+│   ├── query/              ← CallsignQuery (value object) y su normalización
+│   ├── usecase/            ← GetNearbyAircraftUseCase, SearchFlightUseCase, GetAircraftUseCase…
 │   └── error/              ← Errores tipados de dominio
 │
 ├── data/
@@ -79,7 +85,7 @@ app/src/main/kotlin/<paquete>/
 │   └── repository/         ← Implementaciones de los ports de `domain`
 │
 ├── presentation/
-│   ├── radar/              ← Pantalla, ViewModel, UiState del radar (pantalla principal)
+│   ├── main/               ← Pantalla principal (radar + búsqueda): Screen, ViewModel, UiState
 │   ├── detail/             ← Pantalla, ViewModel, UiState de detalle
 │   ├── navigation/
 │   ├── components/         ← Componentes Compose reutilizables
@@ -236,7 +242,7 @@ contradice este fichero, manda este fichero.
 | `repository-pattern` | Crear o revisar un repositorio, o decidir cómo combina red y caché. | La fuente local es la caché en memoria, no Room. |
 | `ktlint-kmp-code-style` | **Siempre al escribir Kotlin**, para pasar `ktlintCheck` a la primera. | Sin cambios. |
 | `testing-kmp` | Escribir o revisar tests de cualquier capa. | **MockK en lugar de Mokkery**; tests en `src/test` (JVM). Sin verificación de grafo Koin. |
-| `navigation-compose-kmp` | Definir la navegación entre radar y detalle. | Navigation Compose de AndroidX; argumento = id. |
+| `navigation-compose-kmp` | Definir la navegación entre la pantalla principal y el detalle. | Navigation Compose de AndroidX; argumento = id. |
 | `theming-compose-kmp` | Crear el tema o un componente reutilizable de UI. | Material 3 de Android; tokens de `DESIGN.md`. |
 | `build-config-kmp` | Definir la URL base de la API o un flag de compilación. | `BuildConfig` de Android (`buildFeatures { buildConfig = true }`). |
 | `gradle-conventions-kmp` | Añadir una dependencia o un plugin al catálogo de versiones. | Solo la parte del catálogo; sin convention plugins para un único módulo. |
@@ -264,7 +270,7 @@ Herramientas: **JUnit + MockK + kotlinx-coroutines-test + Turbine.**
 Mapa:
 
 ```text
-funciones puras de domain  → src/test   (clave de zona, formato de unidades; sin mocks)
+funciones puras de domain  → src/test   (CallsignQuery, zona, fase de vuelo, unidades; sin mocks)
 use cases                   → src/test   (repositorio mockeado con MockK) — OBLIGATORIO
 caché y repositorio         → src/test   (reloj fake, sin delay real)     — OBLIGATORIO
 mappers DTO → dominio       → src/test   (con fixtures JSON reales de la API)
@@ -274,11 +280,12 @@ Compose UI                  → src/androidTest (opcional)
 
 Casos que deben estar cubiertos:
 
-- Caché: acierto sin llamada de red, expiración que fuerza red y actualiza, claves por zona
-  (posición redondeada + radio).
-- Cancelación: un refresco nuevo cancela la consulta en curso y **nunca** se muestran resultados de la
-  vieja.
-- Estados del radar: sin permiso, localizando, loading, empty, error y success.
+- Caché: acierto sin llamada de red, expiración que fuerza red y actualiza, claves por query normalizada
+  (indicativo) y por zona (posición redondeada + radio).
+- Cancelación: una búsqueda nueva cancela la anterior (y un refresco nuevo, el anterior), y **nunca** se
+  muestran resultados de la vieja.
+- Estados de la búsqueda (idle, loading, empty, error, success) y del radar (sin permiso, localizando,
+  loading, empty, error, success).
 
 Corrutinas/Flow:
 
@@ -324,11 +331,13 @@ Aparte, tener siempre presente:
 
 ## 13. Caché y persistencia
 
-- La caché de consultas de vuelos cercanos es **en memoria**, clasificada como dato de caché: se puede
-  perder sin daño.
-- Clave: la **zona** consultada (posición redondeada + radio), para que pequeños movimientos del GPS
-  reutilicen la misma entrada.
-- TTL definido en un solo sitio (5 minutos) y documentado en un ADR.
+- La caché de consultas (búsquedas por indicativo y vuelos cercanos) es **en memoria**, clasificada como
+  dato de caché: se puede perder sin daño.
+- Clave **por query**:
+  - Búsqueda: el indicativo **normalizado** (`CALLSIGN:IBE0654`).
+  - Radar: la **zona** (posición redondeada + radio), para que pequeños movimientos del GPS reutilicen la
+    misma entrada.
+- TTL definido en un solo sitio (**2 minutos**) y documentado en un ADR.
 - Si existe un resultado válido, se devuelve **sin llamada de red**; si ha caducado, se va a red y se
   actualiza la caché.
 - Acceso concurrente protegido (`Mutex`).
@@ -342,8 +351,8 @@ Aparte, tener siempre presente:
 - DTOs separados del dominio.
 - Manejar timeout, sin conexión, HTTP de error, payload inválido y respuesta vacía, mapeados a errores
   de dominio.
-- **adsb.lol limita a unas 500 peticiones al día por IP sin clave**: el refresco manual y la caché lo
-  protegen. Sin polling (el tiempo real, si se hace, irá con su propia spec y ADR).
+- **adsb.lol limita a unas 500 peticiones al día por IP sin clave**: el debounce de la búsqueda, el
+  refresco manual y la caché lo protegen. Sin polling (el tiempo real, si se hace, irá con su propia spec y ADR).
 - Reintentos solo para operaciones idempotentes y con estrategia explícita.
 - La cancelación de la corrutina debe cancelar la llamada HTTP (Retrofit con funciones `suspend` lo
   hace); nunca capturar `CancellationException` sin relanzarla.
@@ -409,7 +418,7 @@ Durante:
 - No mezclar refactor no pedido con feature.
 - No cambiar APIs públicas sin justificar.
 - No añadir dependencias sin explicar.
-- **Ceñirse al alcance**: radar + detalle, nada más. Favoritos, alertas, compartir, navegación inferior
+- **Ceñirse al alcance**: radar + búsqueda por indicativo + detalle, nada más. Favoritos, alertas, compartir, navegación inferior
   o tiempo real no se implementan aunque aparezcan en las maquetas, salvo petición expresa.
 
 Después:
@@ -424,7 +433,7 @@ Después:
 Los commits los hace el desarrollador. Formato recomendado:
 
 ```text
-feat(radar): add nearby aircraft use case
+feat(search): add callsign query normalization
 feat(cache): add in-memory nearby cache with ttl
 test(cache): cover expiration and refresh
 docs(adr): record cancellation strategy

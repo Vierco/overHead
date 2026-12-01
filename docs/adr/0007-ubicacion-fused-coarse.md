@@ -7,7 +7,7 @@ Propuesta — 2026-12-01
 ## Contexto
 
 El radar necesita **una** posición por refresco. No hace falta seguimiento continuo ni precisión fina: el
-radio es de 25 km y la zona se redondea a unos 1 km (SPEC-0001 RN-1). Requisitos:
+radio es de 50 km y la zona se redondea a unos 1 km (SPEC-0001 RN-1). Requisitos:
 
 - Solo `ACCESS_COARSE_LOCATION`, en primer plano y pedido en el momento de uso (AGENTS.md §11).
 - Una función `suspend` **cancelable**: si llega otro refresco, se cancela la petición al proveedor

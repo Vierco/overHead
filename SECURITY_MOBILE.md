@@ -49,7 +49,9 @@ maneja **un dato personal**: la ubicación del usuario. Este documento define c�
 
 ## Validación de entrada
 
-- No hay texto libre del usuario. Los únicos valores que llegan a un `@Path` de Retrofit son:
+- Los únicos valores que llegan a un `@Path` de Retrofit son:
+  - **El texto de búsqueda**: se normaliza y se valida en `domain` (`CallsignQuery`) contra
+    `^[A-Z0-9]{2,8}$` **antes** de tocar la red. Si no pasa, no hay petición (SPEC-0001 RN-11).
   - Coordenadas: `Double` formateados con `Locale.ROOT` y 2 decimales.
   - El hex que llega por navegación (`SavedStateHandle`): se valida antes de usarlo, 6 caracteres
     hexadecimales opcionalmente precedidos de `~`.
