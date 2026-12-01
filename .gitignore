@@ -1,0 +1,29 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+**/build/
+*.class
+*.kotlin_module
+
+# Android Studio / IntelliJ
+*.iml
+/.idea/
+/captures
+.externalNativeBuild
+.cxx
+*.hprof
+
+# Local configuration (SDK path, secrets)
+local.properties
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
+/app/release/
+
+# OS
+.DS_Store
+
+# Claude Code (local settings)
+.claude/settings.local.json

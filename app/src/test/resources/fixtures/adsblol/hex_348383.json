@@ -1,0 +1,9 @@
+{"ac":[
+{"hex":"348383","type":"adsb_icao","flight":"IBB8AQ  ","r":"EC-ONG","t":"E295","alt_baro":9250,"alt_geom":9925,"gs":242.2,"ias":211,"tas":244,"mach":0.376,"wd":355,"ws":12,"track":272.37,"track_rate":-0.84,"roll":-11.60,"mag_heading":274.57,"true_heading":275.24,"baro_rate":2560,"geom_rate":2464,"squawk":"2651","emergency":"none","category":"A3","nav_qnh":1027.2,"nav_altitude_mcp":20000,"nav_altitude_fms":20000,"nav_modes":["autopilot","vnav","tcas"],"lat":40.640616,"lon":-3.699147,"nic":8,"rc":186,"seen_pos":0.280,"version":2,"nic_baro":1,"nac_p":11,"nac_v":4,"sil":3,"sil_type":"perhour","gva":2,"sda":2,"alert":0,"spi":0,"mlat":[],"tisb":[],"messages":3488,"seen":0.0,"rssi":-28.5}
+]
+,"msg": "No error"
+,"now": 1796154494501
+,"total": 1
+,"ctime": 1796154494501
+,"ptime": 0
+}

@@ -1,0 +1,31 @@
+{
+    "callsign": "AZU8755",
+    "number": "8755",
+    "airline_code": "AZU",
+    "airport_codes": "LEMD-SBKP",
+    "_airport_codes_iata": "MAD-VCP",
+    "_airports": [
+        {
+            "name": "Madrid Barajas International Airport",
+            "icao": "LEMD",
+            "iata": "MAD",
+            "location": "Madrid",
+            "countryiso2": "ES",
+            "lat": 40.4936,
+            "lon": -3.56676,
+            "alt_feet": 1998.0,
+            "alt_meters": 608.99
+        },
+        {
+            "name": "Viracopos International Airport",
+            "icao": "SBKP",
+            "iata": "VCP",
+            "location": "Campinas",
+            "countryiso2": "BR",
+            "lat": -23.007401,
+            "lon": -47.134499,
+            "alt_feet": 2170.0,
+            "alt_meters": 661.42
+        }
+    ]
+}
