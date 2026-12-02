@@ -40,8 +40,6 @@ class AircraftRepositoryImplTest {
     private val callsignResponse = Fixtures.decode<AircraftResponseDto>("adsblol/callsign_ibe0654.json")
     private val emptyResponse = Fixtures.decode<AircraftResponseDto>("adsblol/empty.json")
 
-    // --- Caché del radar (zona) ---
-
     @Test
     fun `given a valid cached area when querying again then it does not call the network`() = runTest(dispatcher) {
         // Given
@@ -121,8 +119,6 @@ class AircraftRepositoryImplTest {
         coVerify(exactly = 1) { service.nearby(any(), any(), any()) }
     }
 
-    // --- Caché de la búsqueda (indicativo) ---
-
     @Test
     fun `given texts that normalize the same when searching then they share one request`() = runTest(dispatcher) {
         // Given
@@ -150,8 +146,6 @@ class AircraftRepositoryImplTest {
         // Then
         coVerify(exactly = 2) { service.byCallsign("IBE0654") }
     }
-
-    // --- Índice del detalle ---
 
     @Test
     fun `given an aircraft seen by the radar when getting it then it comes from memory with distance`() =

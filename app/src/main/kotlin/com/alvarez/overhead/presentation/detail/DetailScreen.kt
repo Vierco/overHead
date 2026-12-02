@@ -15,7 +15,7 @@ fun DetailScreen(onBack: () -> Unit, viewModel: DetailViewModel = hiltViewModel(
         state = state,
         onBack = onBack,
         onRetry = viewModel::onRetry,
-        // La URL ya viene validada (https en planespotters.net) desde el mapper (SPEC-0002 RN-6).
+        // La URL ya viene validada desde el mapper: solo https en planespotters.net.
         onOpenPhotoPage = { url -> runCatching { uriHandler.openUri(url) } },
     )
 }

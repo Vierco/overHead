@@ -56,13 +56,13 @@ class DataStoreOnboardingRepositoryTest {
 
     @Test
     fun `given the welcome was marked when the app starts again then it is still seen`() = runTest {
-        // Given: una primera instancia guarda y se cierra, como al cerrar la app
+        // Given
         val firstScope = newScope()
         DataStoreOnboardingRepository(newDataStore(firstScope)).markWelcomeSeen()
         firstScope.cancel()
         advanceUntilIdle()
 
-        // When: otra instancia sobre el mismo fichero
+        // When
         val reopened = DataStoreOnboardingRepository(newDataStore(backgroundScope))
 
         // Then

@@ -69,8 +69,6 @@ class MainViewModelTest {
 
     private fun viewModel() = MainViewModel(getNearbyAircraft, searchFlight, getRoute, clock)
 
-    // --- Permiso y radar ---
-
     @Test
     fun `given the permission is granted when checked then the radar shows the nearby flights`() = runTest {
         // Given
@@ -211,8 +209,6 @@ class MainViewModelTest {
         val card = (viewModel.uiState.value.radar as RadarState.Success).flights.single()
         assertEquals(RouteUi.Known(origin = "MAD", destination = "BIO"), card.route)
     }
-
-    // --- Búsqueda ---
 
     @Test
     fun `given fast typing when the debounce elapses then only the final text is searched once`() = runTest {
@@ -414,8 +410,6 @@ class MainViewModelTest {
         assertIs<SearchState.Success>(viewModel.uiState.value.search)
         assertEquals(listOf("aaaaaa"), (viewModel.uiState.value.radar as RadarState.Success).flights.map { it.hex })
     }
-
-    // --- Utilidades ---
 
     private val area = NearbyArea.around(GeoPoint(lat = 40.4719, lon = -3.5626))
 

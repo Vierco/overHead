@@ -62,7 +62,7 @@ private fun AircraftSnapshot.toDetail(): FlightDetailUi = with(aircraft) {
         trueAirspeedKt = telemetry.trueAirspeedKt,
         mach = telemetry.mach,
         wind = telemetry.wind,
-        // Rumbo magnético si el avión lo emite; si no, la derrota respecto al suelo (SPEC-0002 RF-6).
+        // Rumbo magnético si el avión lo emite; si no, la derrota respecto al suelo.
         headingDeg = telemetry.magneticHeadingDeg ?: trackDeg,
         isMagneticHeading = telemetry.magneticHeadingDeg != null,
         distanceKm = distanceKm,

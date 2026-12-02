@@ -40,7 +40,6 @@ fun MainScreen(
         viewModel.onPermissionResult(granted = granted, permanentlyDenied = permanentlyDenied)
     }
 
-    // Al volver a la app (por ejemplo, desde los ajustes) se comprueba de nuevo el permiso.
     LifecycleResumeEffect(Unit) {
         viewModel.onPermissionChecked(granted = context.hasLocationPermission())
         onPauseOrDispose { }

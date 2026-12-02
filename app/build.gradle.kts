@@ -22,11 +22,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        // URLs base y contacto (RULES.md §Networking). No son secretos: ninguna API requiere clave.
         buildConfigField("String", "ADSBLOL_BASE_URL", "\"https://api.adsb.lol/v2/\"")
         buildConfigField("String", "ROUTES_BASE_URL", "\"https://vrs-standing-data.adsb.lol/\"")
         buildConfigField("String", "PLANESPOTTERS_BASE_URL", "\"https://api.planespotters.net/pub/\"")
-        // planespotters exige un contacto en el User-Agent (SPEC-0002); se usa la URL pública del repo.
         buildConfigField("String", "CONTACT_URL", "\"https://github.com/Vierco/overHead\"")
     }
 
@@ -63,7 +61,6 @@ ktlint {
 }
 
 dependencies {
-    // AndroidX / Compose
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -76,32 +73,25 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    // DI
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
-    // Concurrencia y serialización
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
 
-    // Red
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp)
 
-    // Imágenes
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-    // Ubicación
     implementation(libs.play.services.location)
 
-    // Persistencia local (SPEC-0003)
     implementation(libs.androidx.datastore.preferences)
 
-    // Tests JVM
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.mockk)

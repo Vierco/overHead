@@ -41,7 +41,7 @@ class RootViewModelTest {
         val beforeLoading = viewModel.startDestination.value
         advanceUntilIdle()
 
-        // Then: sin destino hasta leer DataStore, para no pintar una pantalla y cambiar a otra
+        // Then
         assertNull(beforeLoading)
         assertEquals(AboutRoute(firstLaunch = true), viewModel.startDestination.value)
     }

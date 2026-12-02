@@ -44,13 +44,11 @@ class FusedLocationRepository @Inject constructor(
             location?.let { Result.Success(GeoPoint(it.latitude, it.longitude)) }
                 ?: Result.Failure(LocationError.Unavailable)
         } catch (e: SecurityException) {
-            // El permiso se revocó entre la comprobación y la petición.
             Result.Failure(LocationError.PermissionMissing)
         }
     }
 
-    // await(CancellationTokenSource) de kotlinx-coroutines-play-services es experimental, pero es la pieza que
-    // cancela la petición al proveedor cuando se cancela la corrutina (ADR-0005, ADR-0007).
+    // Experimental, pero es lo que cancela la petición al proveedor cuando se cancela la corrutina.
     @OptIn(ExperimentalCoroutinesApi::class)
     @SuppressLint("MissingPermission") // Se comprueba en currentLocation().
     private suspend fun currentFix(): Location? {

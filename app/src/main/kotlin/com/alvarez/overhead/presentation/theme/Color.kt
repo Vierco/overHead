@@ -2,8 +2,6 @@ package com.alvarez.overhead.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Valores exactos de las maquetas de Stitch (DESIGN.md §Color). Único sitio con Color(0x…) de la app.
-
 internal val red = Color(0xFFD7192D)
 internal val white = Color(0xFFFFFFFF)
 internal val redContainer = Color(0xFFFDE8EA)

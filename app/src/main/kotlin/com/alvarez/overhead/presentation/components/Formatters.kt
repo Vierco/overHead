@@ -23,8 +23,6 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// Formato de los valores para mostrar. Los textos de la app están en español (RULES.md §UI).
-
 private val spanish: Locale = Locale.forLanguageTag("es-ES")
 private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private const val FULL_CIRCLE_DEG = 360

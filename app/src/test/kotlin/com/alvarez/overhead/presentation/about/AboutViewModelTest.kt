@@ -50,7 +50,7 @@ class AboutViewModelTest {
         viewModel.onStart()
         runCurrent()
 
-        // Then: mientras se guarda, todavía no se navega
+        // Then
         assertFalse(viewModel.uiState.value.started)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.started)

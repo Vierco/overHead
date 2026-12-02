@@ -60,13 +60,11 @@ class MainViewModel @Inject constructor(
     private val refreshRequests = MutableStateFlow(0)
     private val permission = MutableStateFlow(LocationPermission.UNKNOWN)
 
-    // --- Radar: cada refresco cancela el anterior ---
     private val radarState: Flow<RadarState> = refreshRequests
         .filter { it > 0 }
         .flatMapLatest { radarUpdates() }
         .scan<RadarUpdate, RadarState>(RadarState.Loading) { state, update -> state.reduce(update) }
 
-    // --- Búsqueda: debounce, IME inmediato, sin repetir la misma query, y cada búsqueda cancela la anterior ---
     private val searchState: Flow<SearchState> = merge(
         queryText.debounce { text -> if (CallsignQuery.normalize(text).isEmpty()) 0L else SEARCH_DEBOUNCE_MS },
         submissions.filterNotNull().map { it.text },

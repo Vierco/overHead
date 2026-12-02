@@ -26,7 +26,6 @@ fun OverHeadNavHost(modifier: Modifier = Modifier, rootViewModel: RootViewModel 
     NavHost(navController = navController, startDestination = start, modifier = modifier) {
         composable<AboutRoute> { entry ->
             AboutScreen(
-                // Tras «Comenzar», la bienvenida sale de la pila: «atrás» en el radar cierra la app.
                 onStarted = {
                     navController.navigate(MainRoute) { popUpTo<AboutRoute> { inclusive = true } }
                 },
@@ -40,7 +39,6 @@ fun OverHeadNavHost(modifier: Modifier = Modifier, rootViewModel: RootViewModel 
                 onAboutClick = { if (entry.isResumed()) navController.navigate(AboutRoute(firstLaunch = false)) },
             )
         }
-        // El DetailViewModel lee el hex de su SavedStateHandle: la ruta no lleva nada más (AGENTS.md §5).
         composable<DetailRoute> { entry ->
             DetailScreen(onBack = { if (entry.isResumed()) navController.popBackStack() })
         }

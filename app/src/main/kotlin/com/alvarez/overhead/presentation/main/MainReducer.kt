@@ -101,7 +101,6 @@ private fun Aircraft.toCard(distanceKm: Double?, bearingDeg: Double?, isHeader: 
     trackDeg = trackDeg,
     distanceKm = distanceKm,
     bearingDeg = bearingDeg,
-    // Sin indicativo no se pide ruta (SPEC-0001 RN-5).
     route = if (callsign != null) RouteUi.Loading else RouteUi.Unknown,
     isHeader = isHeader,
 )

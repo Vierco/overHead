@@ -26,7 +26,6 @@ data class AircraftDto(
     val lat: Double? = null,
     val lon: Double? = null,
     val squawk: String? = null,
-    // Solo en /v2/point: distancia (NM) y rumbo (grados) desde el punto consultado.
     val dst: Double? = null,
     val dir: Double? = null,
     val tas: Double? = null,

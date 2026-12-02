@@ -69,7 +69,6 @@ class DetailViewModel @Inject constructor(
                 val aircraft = result.value.aircraft
                 send(DetailUpdate.Loaded(result.value))
                 launch {
-                    // Sin indicativo no hay ruta que pedir (SPEC-0002 §Casos borde).
                     val route = aircraft.callsign?.let { getRoute(it) }
                     send(DetailUpdate.RouteResolved((route as? Result.Success)?.value))
                 }

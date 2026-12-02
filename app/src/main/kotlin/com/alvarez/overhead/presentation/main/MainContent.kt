@@ -284,7 +284,6 @@ private fun LazyListScope.searchItems(search: SearchState, onRetrySearch: () -> 
             LoadingCards(description = stringResource(R.string.search_loading), count = 1)
         }
 
-        // Idle e Invalid (ayuda bajo la caja): no ocupan la lista.
         SearchState.Idle, is SearchState.Invalid -> Unit
     }
 }
@@ -394,8 +393,6 @@ private fun BackToRadarButton(onClick: () -> Unit) {
         Text(text = stringResource(R.string.back_to_radar), modifier = Modifier.padding(start = Spacing.sm))
     }
 }
-
-// --- Previews ---
 
 @Preview(showSystemUi = true)
 @Composable

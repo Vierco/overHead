@@ -21,7 +21,6 @@ class DataStoreOnboardingRepository @Inject constructor(private val dataStore: D
     override suspend fun isWelcomeSeen(): Boolean = try {
         dataStore.data.first()[WELCOME_SEEN] ?: false
     } catch (e: IOException) {
-        // No se puede leer: se trata como «no vista» y la bienvenida vuelve a salir (SPEC-0003 RN-3).
         Log.w(TAG, "No se pudo leer DataStore: ${e::class.simpleName}")
         false
     }
@@ -30,7 +29,6 @@ class DataStoreOnboardingRepository @Inject constructor(private val dataStore: D
         try {
             dataStore.edit { it[WELCOME_SEEN] = true }
         } catch (e: IOException) {
-            // Sin consecuencias: la bienvenida volverá a salir la próxima vez (SPEC-0003 §Errores).
             Log.w(TAG, "No se pudo guardar en DataStore: ${e::class.simpleName}")
         }
     }

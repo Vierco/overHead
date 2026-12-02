@@ -166,8 +166,6 @@ private fun DetailTopBar(title: String?, onBack: () -> Unit) {
     }
 }
 
-// --- Foto ---
-
 @Composable
 private fun PhotoCard(photo: SectionState<AircraftPhoto>, title: String, onOpenPage: (String) -> Unit) {
     val available = photo as? SectionState.Available
@@ -181,7 +179,6 @@ private fun PhotoCard(photo: SectionState<AircraftPhoto>, title: String, onOpenP
                 .padding(vertical = Spacing.md)
                 .fillMaxWidth(PHOTO_WIDTH_FRACTION)
                 .aspectRatio(PHOTO_ASPECT)
-                // Inclinación y sombra decorativas de la maqueta (DESIGN.md §Detalle).
                 .graphicsLayer {
                     rotationZ = PHOTO_TILT_DEG
                     shadowElevation = photoShadow.toPx()
@@ -208,7 +205,7 @@ private fun PhotoCard(photo: SectionState<AircraftPhoto>, title: String, onOpenP
             }
         }
         available?.let {
-            // Atribución obligatoria de planespotters.net, siempre junto a la foto (SPEC-0002 RF-4).
+            // Atribución obligatoria de planespotters.net, siempre junto a la foto.
             Text(
                 text = stringResource(R.string.detail_photo_by, it.value.photographer),
                 style = MaterialTheme.typography.bodySmall,
@@ -241,8 +238,6 @@ private fun PhotoPlaceholder(label: String?) {
         }
     }
 }
-
-// --- Ruta e identificación ---
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -365,8 +360,6 @@ private fun InfoBox(label: String, value: String?) {
         )
     }
 }
-
-// --- Telemetría ---
 
 @Composable
 private fun TelemetryCard(detail: FlightDetailUi) {
@@ -549,8 +542,6 @@ private fun DetailCard(content: @Composable () -> Unit) {
         content()
     }
 }
-
-// --- Previews ---
 
 @Preview(showSystemUi = true)
 @Composable

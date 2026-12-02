@@ -57,7 +57,6 @@ object NetworkModule {
     @Singleton
     fun providePhotoService(client: OkHttpClient, json: Json): PhotoService {
         val userAgent = "overHead/${BuildConfig.VERSION_NAME} (+${BuildConfig.CONTACT_URL})"
-        // newBuilder() comparte el pool de conexiones y los timeouts del cliente base.
         val photoClient = client.newBuilder().addInterceptor(UserAgentInterceptor(userAgent)).build()
         return retrofit(BuildConfig.PLANESPOTTERS_BASE_URL, photoClient, json).create()
     }

@@ -32,7 +32,6 @@ suspend fun <T> safeApiCall(dispatcher: CoroutineDispatcher, call: suspend () ->
             // SocketTimeoutException y el timeout de llamada de OkHttp heredan de esta clase.
             Result.Failure(DataError.Timeout).also { logFailure(e) }
         } catch (e: IOException) {
-            // Sin red, DNS o conexión rechazada.
             Result.Failure(DataError.NoConnection).also { logFailure(e) }
         } catch (e: SerializationException) {
             Result.Failure(DataError.InvalidResponse).also { logFailure(e) }
