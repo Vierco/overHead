@@ -64,7 +64,7 @@ y testing**:
 - **Jetpack Compose**;
 - tests de Domain (con repositorios mockeados) y de Data (caché), y opcionalmente de Presentation.
 
-Elegí la aviación porque encaja con la empresa y porque plantea problemas reales de concurrencia: datos en vivo
+Elegí la aeronáutica porque encaja con la empresa y porque plantea problemas reales de concurrencia: datos en vivo
 que cambian cada segundo, una API con límite de uso y varias fuentes que se cargan a la vez. Es un **MVP**:
 hace pocas cosas, pero con el rigor de una app de producción. La tabla
 [Requisitos de la prueba](#requisitos-de-la-prueba) indica dónde se cumple cada punto.
