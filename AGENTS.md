@@ -82,11 +82,13 @@ app/src/main/kotlin/<paquete>/
 │   ├── remote/             ← Servicios Retrofit y DTOs
 │   ├── mapper/             ← DTO → dominio (explícitos)
 │   ├── cache/              ← Caché en memoria con TTL
+│   ├── local/              ← DataStore: «bienvenida vista» (SPEC-0003)
 │   └── repository/         ← Implementaciones de los ports de `domain`
 │
 ├── presentation/
 │   ├── main/               ← Pantalla principal (radar + búsqueda): Screen, ViewModel, UiState
 │   ├── detail/             ← Pantalla, ViewModel, UiState de detalle
+│   ├── about/              ← Bienvenida (primer arranque) y «Acerca de» (SPEC-0003)
 │   ├── navigation/
 │   ├── components/         ← Componentes Compose reutilizables
 │   └── theme/
@@ -245,6 +247,7 @@ contradice este fichero, manda este fichero.
 | `navigation-compose-kmp` | Definir la navegación entre la pantalla principal y el detalle. | Navigation Compose de AndroidX; argumento = id. |
 | `theming-compose-kmp` | Crear el tema o un componente reutilizable de UI. | Material 3 de Android; tokens de `DESIGN.md`. |
 | `build-config-kmp` | Definir la URL base de la API o un flag de compilación. | `BuildConfig` de Android (`buildFeatures { buildConfig = true }`). |
+| `datastore-multiplatform` | Leer o escribir el único dato persistido («bienvenida vista», SPEC-0003). | DataStore Preferences de AndroidX, sin `expect/actual`; detrás del port `OnboardingRepository`. |
 | `gradle-conventions-kmp` | Añadir una dependencia o un plugin al catálogo de versiones. | Solo la parte del catálogo; sin convention plugins para un único módulo. |
 
 ### Skills que NO aplican
@@ -256,7 +259,6 @@ contradice este fichero, manda este fichero.
 | `compose-resources-kmp` | Recursos multiplataforma. | `res/values/strings.xml` y `res/drawable`. |
 | `napier-logging-kmp` | Logging multiplataforma. | `android.util.Log` en `data`/`presentation`, nunca en `domain`. |
 | `room-multiplatform` | La caché es en memoria. | Solo si se implementa la persistencia en disco opcional; entonces Room de AndroidX. |
-| `datastore-multiplatform` | No hay preferencias de usuario. | — |
 | `apple-design` | Solo iOS nativo. | — |
 
 ## 10. Testing

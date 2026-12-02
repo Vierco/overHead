@@ -15,6 +15,7 @@ Reglas técnicas de overHead. Completan AGENTS.md; si discrepan, manda AGENTS.md
 | Navegación | Navigation Compose (rutas type-safe) |
 | Imágenes | Coil 3 |
 | Ubicación | Fused Location Provider (`play-services-location`), solo `COARSE` (ADR-0007) |
+| Persistencia local | DataStore Preferences: solo «bienvenida vista» (SPEC-0003) |
 | Concurrencia | Kotlin Coroutines + Flow |
 | Logging | `android.util.Log` (solo en `data` y `presentation`) |
 | Testing | JUnit 4 + `kotlin.test` + MockK + kotlinx-coroutines-test + Turbine (TESTING.md) |

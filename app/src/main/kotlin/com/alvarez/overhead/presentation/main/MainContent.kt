@@ -1,5 +1,6 @@
 package com.alvarez.overhead.presentation.main
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -40,9 +41,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.alvarez.overhead.R
 import com.alvarez.overhead.domain.error.DataError
@@ -51,6 +49,7 @@ import com.alvarez.overhead.domain.model.NearbyArea
 import com.alvarez.overhead.presentation.components.CallsignSearchField
 import com.alvarez.overhead.presentation.components.FlightCard
 import com.alvarez.overhead.presentation.components.LoadingCards
+import com.alvarez.overhead.presentation.components.OverHeadLogo
 import com.alvarez.overhead.presentation.components.Pill
 import com.alvarez.overhead.presentation.components.RadarScope
 import com.alvarez.overhead.presentation.components.StatusMessage
@@ -81,6 +80,7 @@ fun MainContent(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
     onFlightClick: (hex: String) -> Unit,
+    onAboutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -101,6 +101,7 @@ fun MainContent(
                 center = state.radar.center()?.let { formatCoordinates(it) },
                 refreshEnabled = radarMode && state.radar.canRefresh(),
                 onRefresh = onRefresh,
+                onAboutClick = onAboutClick,
             )
         },
     ) { padding ->
@@ -289,20 +290,27 @@ private fun LazyListScope.searchItems(search: SearchState, onRetrySearch: () -> 
 }
 
 @Composable
-private fun MainHeader(updatedAt: String?, center: String?, refreshEnabled: Boolean, onRefresh: () -> Unit) {
+private fun MainHeader(
+    updatedAt: String?,
+    center: String?,
+    refreshEnabled: Boolean,
+    onRefresh: () -> Unit,
+    onAboutClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = Spacing.xl, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                Logo()
+                OverHeadLogo()
                 updatedAt?.let { Pill(stringResource(R.string.header_updated, it)) }
             }
             Text(
@@ -312,33 +320,37 @@ private fun MainHeader(updatedAt: String?, center: String?, refreshEnabled: Bool
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(
+        HeaderIconButton(
+            icon = R.drawable.ic_help,
+            contentDescription = stringResource(R.string.action_about),
+            onClick = onAboutClick,
+        )
+        HeaderIconButton(
+            icon = R.drawable.ic_refresh,
+            contentDescription = stringResource(R.string.action_refresh),
             onClick = onRefresh,
             enabled = refreshEnabled,
-            modifier = Modifier
-                .size(Sizes.minTouchTarget)
-                .border(BorderStroke(Sizes.border, MaterialTheme.colorScheme.outlineVariant), CircleShape),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_refresh),
-                contentDescription = stringResource(R.string.action_refresh),
-            )
-        }
+        )
     }
 }
 
+/** Botón circular de la cabecera (DESIGN.md): 48 dp con borde `outlineVariant`. */
 @Composable
-private fun Logo() {
-    val head = MaterialTheme.colorScheme.primary
-    Text(
-        text = buildAnnotatedString {
-            append(stringResource(R.string.logo_over))
-            withStyle(SpanStyle(color = head)) { append(stringResource(R.string.logo_head)) }
-        },
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.semantics { heading() },
-    )
+private fun HeaderIconButton(
+    @DrawableRes icon: Int,
+    contentDescription: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .size(Sizes.minTouchTarget)
+            .border(BorderStroke(Sizes.border, MaterialTheme.colorScheme.outlineVariant), CircleShape),
+    ) {
+        Icon(painter = painterResource(icon), contentDescription = contentDescription)
+    }
 }
 
 @Composable
@@ -427,5 +439,6 @@ private fun PreviewMain(state: MainUiState) {
         onRequestPermission = {},
         onOpenSettings = {},
         onFlightClick = {},
+        onAboutClick = {},
     )
 }

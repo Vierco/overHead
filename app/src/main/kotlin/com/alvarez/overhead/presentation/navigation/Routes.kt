@@ -12,3 +12,10 @@ data object MainRoute
  */
 @Serializable
 data class DetailRoute(val hex: String)
+
+/**
+ * Bienvenida y «Acerca de» (SPEC-0003). [firstLaunch] decide el botón: «Comenzar» en el primer arranque o
+ * «Volver» al abrirla desde el «?» de la pantalla principal.
+ */
+@Serializable
+data class AboutRoute(val firstLaunch: Boolean)

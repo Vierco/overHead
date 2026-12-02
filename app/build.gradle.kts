@@ -98,6 +98,9 @@ dependencies {
     // Ubicación
     implementation(libs.play.services.location)
 
+    // Persistencia local (SPEC-0003)
+    implementation(libs.androidx.datastore.preferences)
+
     // Tests JVM
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit)

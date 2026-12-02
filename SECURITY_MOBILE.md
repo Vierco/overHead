@@ -65,7 +65,9 @@ maneja **un dato personal**: la ubicación del usuario. Este documento define c�
 
 ## Persistencia
 
-- Solo hay una **caché en memoria** de datos públicos. No hay nada en disco ni en `SharedPreferences`.
+- Los datos de vuelos solo viven en una **caché en memoria**.
+- En disco hay **un único booleano no sensible**, «bienvenida vista» (DataStore Preferences, almacenamiento
+  privado de la app, `allowBackup=false`; SPEC-0003). Nunca se guarda la ubicación ni ningún dato de vuelos.
 - La caché es prescindible: perderla no causa ningún daño (AGENTS.md §13).
 
 ---

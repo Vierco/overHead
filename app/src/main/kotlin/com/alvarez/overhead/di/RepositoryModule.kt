@@ -1,11 +1,13 @@
 package com.alvarez.overhead.di
 
+import com.alvarez.overhead.data.local.DataStoreOnboardingRepository
 import com.alvarez.overhead.data.location.FusedLocationRepository
 import com.alvarez.overhead.data.repository.AircraftRepositoryImpl
 import com.alvarez.overhead.data.repository.PhotoRepositoryImpl
 import com.alvarez.overhead.data.repository.RouteRepositoryImpl
 import com.alvarez.overhead.domain.repository.AircraftRepository
 import com.alvarez.overhead.domain.repository.LocationRepository
+import com.alvarez.overhead.domain.repository.OnboardingRepository
 import com.alvarez.overhead.domain.repository.PhotoRepository
 import com.alvarez.overhead.domain.repository.RouteRepository
 import dagger.Binds
@@ -31,4 +33,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindLocationRepository(impl: FusedLocationRepository): LocationRepository
+
+    @Binds
+    abstract fun bindOnboardingRepository(impl: DataStoreOnboardingRepository): OnboardingRepository
 }

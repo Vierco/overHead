@@ -9,6 +9,7 @@
     <string name="header_range">RANGO %1$d KM</string>
     <string name="header_position_range">%1$s · RANGO %2$d KM</string>
     <string name="action_refresh">Refrescar</string>
+    <string name="action_about">Acerca de overHead</string>
 
     <!-- Radar -->
     <string name="radar_north">N 000°</string>
@@ -137,4 +138,19 @@
     <string name="cardinal_sw">Suroeste</string>
     <string name="cardinal_w">Oeste</string>
     <string name="cardinal_nw">Noroeste</string>
+
+    <!-- Bienvenida / Acerca de (SPEC-0003) -->
+    <string name="about_title_prefix">Aplicación MVP para la prueba técnica de\u0020</string>
+    <string name="about_title_brand">IBERIA</string>
+    <string name="about_intro">overHead te muestra los aviones que están volando ahora mismo encima de ti, en un radio de 50 km alrededor de tu posición.</string>
+    <string name="about_radar_title">Radar.</string>
+    <string name="about_radar_body">Cada avión aparece según su distancia y rumbo respecto a ti, con su indicativo y nivel de vuelo. Debajo, una tarjeta por vuelo, ordenadas por distancia.</string>
+    <string name="about_search_title">Búsqueda.</string>
+    <string name="about_search_body">Escribe el indicativo ICAO de un vuelo (por ejemplo, IBE3412) y lo encontrarás esté donde esté.</string>
+    <string name="about_detail_title">Detalle.</string>
+    <string name="about_detail_body">Pulsa un avión del radar o una tarjeta para ver su foto, la ruta estimada, la altitud, la velocidad, el rumbo y la distancia.</string>
+    <string name="about_location">Para el radar te pediremos tu ubicación aproximada.</string>
+    <string name="about_mvp">Es un producto mínimo viable desarrollado para cumplir los requisitos de la prueba técnica: búsqueda contra una API pública, cancelación de búsquedas en curso, caché con caducidad, pantalla de detalle y tests.</string>
+    <string name="about_attribution">Datos: adsb.lol (ODbL) · Rutas: vrs-standing-data · Fotos: planespotters.net</string>
+    <string name="about_start">Comenzar</string>
 </resources>

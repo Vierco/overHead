@@ -120,7 +120,8 @@ radius:
 - Debajo, en `monoLabel`: el **centro de la zona consultada** y el rango, `42.81, -1.68 · RANGO 50 KM`. Son
   las coordenadas ya redondeadas que se envían a la API (con punto decimal para no confundirlas con el
   separador). Antes de la primera consulta solo se ve `RANGO 50 KM`.
-- A la derecha, un botón circular de 48 dp con el icono de **refrescar**. Sustituye al de filtros.
+- A la derecha, dos botones circulares iguales (48 dp, borde `outlineVariant`): **«?»**, que abre «Acerca de»
+  (SPEC-0003), y **refrescar**, que sustituye al de filtros.
 
 ### `RadarScope`
 
@@ -232,6 +233,16 @@ radius:
   - Sin horarios, aerovía, próximo fijo ni «cenit en X».
   - La distancia es **horizontal**: Stitch decía «en vertical», lo que es incorrecto.
 - **Sin barra inferior**: se quitan «Seguimiento Radar 3D» y la campana.
+
+### Bienvenida / «Acerca de» (SPEC-0003)
+
+- Fondo `background` y scroll vertical. Arriba, el logotipo de texto «overHEAD».
+- Título `headlineSmall` en `onSurface`: «Aplicación MVP para la prueba técnica de **IBERIA**», con IBERIA en
+  `primary` y peso Black. **Sin logos**: el nombre de la marca, solo en texto.
+- Cuerpo en `bodyLarge` (`onSurface`), con las palabras clave («Radar.», «Búsqueda.», «Detalle.») en negrita.
+  Atribuciones en `labelSmall` `onSurfaceVariant`.
+- Abajo, un botón `primary` de ancho completo y al menos 48 dp: «Comenzar» (primer arranque) o «Volver» (desde
+  el «?»).
 
 ### Estados de pantalla (componente común)
 

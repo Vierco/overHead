@@ -34,11 +34,13 @@ La app tiene dos pantallas:
 │   │   │   │   │   ├── mapper/                ← DTO → dominio (funciones explícitas)
 │   │   │   │   │   ├── cache/                 ← TtlCache (memoria, TTL, Mutex) + índice por hex
 │   │   │   │   │   ├── location/              ← FusedLocationRepository (Play Services)
+│   │   │   │   │   ├── local/                 ← DataStoreOnboardingRepository («bienvenida vista», SPEC-0003)
 │   │   │   │   │   └── repository/            ← Implementaciones de los ports
 │   │   │   │   │
 │   │   │   │   ├── presentation/
 │   │   │   │   │   ├── main/                  ← MainScreen, MainContent, MainViewModel, MainUiState (radar + búsqueda)
 │   │   │   │   │   ├── detail/                ← DetailScreen, DetailContent, DetailViewModel, DetailUiState
+│   │   │   │   │   ├── about/                 ← AboutScreen, AboutContent, AboutViewModel (bienvenida y «?»)
 │   │   │   │   │   ├── navigation/            ← Rutas type-safe + NavHost
 │   │   │   │   │   ├── components/            ← RadarScope, FlightCard, estados de pantalla, formateadores
 │   │   │   │   │   └── theme/                 ← Tema Material 3 y tokens de DESIGN.md

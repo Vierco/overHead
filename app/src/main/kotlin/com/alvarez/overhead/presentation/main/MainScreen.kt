@@ -23,7 +23,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  * de ubicación y abrir los ajustes. Todo lo demás lo pinta [MainContent], que no tiene estado.
  */
 @Composable
-fun MainScreen(onFlightClick: (hex: String) -> Unit, viewModel: MainViewModel = hiltViewModel()) {
+fun MainScreen(
+    onFlightClick: (hex: String) -> Unit,
+    onAboutClick: () -> Unit,
+    viewModel: MainViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -52,6 +56,7 @@ fun MainScreen(onFlightClick: (hex: String) -> Unit, viewModel: MainViewModel = 
         onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSION) },
         onOpenSettings = { context.openAppSettings() },
         onFlightClick = onFlightClick,
+        onAboutClick = onAboutClick,
     )
 }
 
