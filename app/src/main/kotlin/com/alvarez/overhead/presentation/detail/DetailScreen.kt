@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Detalle conectado a su ViewModel. Todo lo visual está en [DetailContent], que no tiene estado. */
 @Composable
 fun DetailScreen(onBack: () -> Unit, viewModel: DetailViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

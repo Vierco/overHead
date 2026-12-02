@@ -66,14 +66,6 @@ private const val HALO_ALPHA = 0.2f
 private const val SWEEP_ALPHA = 0.35f
 private val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
 
-/**
- * Radar esquemático (DESIGN.md §RadarScope, SPEC-0001 RF-6).
- *
- * Cada avión se sitúa por `dir` (ángulo) y `dst / radio` (distancia). El barrido y la deriva de los puntos
- * son **decorativos**: no representan la posición real y se desactivan si el sistema tiene las animaciones
- * quitadas. Las animaciones solo se leen dentro del `Canvas`, así que redibujan sin recomponer la lista.
- * Para TalkBack es un único elemento con un resumen; la lista de tarjetas es la vía accesible.
- */
 @Composable
 fun RadarScope(
     flights: List<FlightCardUi>,
@@ -143,7 +135,6 @@ private data class RadarColors(
 
 private class RadarMotion(val sweepDeg: State<Float>, val drift: State<Float>)
 
-/** Animación decorativa, salvo que el usuario haya desactivado las animaciones del sistema. */
 @Composable
 private fun rememberRadarMotion(): RadarMotion {
     if (!rememberAnimationsEnabled()) {
@@ -165,12 +156,10 @@ private fun rememberRadarMotion(): RadarMotion {
     return remember(sweep, drift) { RadarMotion(sweep, drift) }
 }
 
-/** Geometría compartida por el dibujo y la detección de toques. */
 private class RadarGeometry(size: Size) {
     val center = Offset(size.width / 2, size.height / 2)
     val radius = min(size.width, size.height) / 2
 
-    /** Rumbo en grados desde el norte, en sentido horario. */
     fun pointAt(bearingDeg: Double, fraction: Float): Offset {
         val radians = bearingDeg * PI / 180
         val distance = radius * fraction
@@ -315,7 +304,6 @@ private fun RadarBadges(header: FlightCardUi?, radiusKm: Int) {
     }
 }
 
-/** Píldora de texto monoespaciado sobre `surfaceVariant` (DESIGN.md). */
 @Composable
 fun Pill(text: String, modifier: Modifier = Modifier) {
     Text(

@@ -15,10 +15,6 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Liga cada port de `domain` con su implementación en `data` (ADR-0002). Los repositorios con caché son
- * `@Singleton` en su propia clase para que la caché sobreviva entre consultas.
- */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {

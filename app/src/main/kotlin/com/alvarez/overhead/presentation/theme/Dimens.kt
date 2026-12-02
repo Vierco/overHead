@@ -3,7 +3,6 @@ package com.alvarez.overhead.presentation.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
-/** Spacing de DESIGN.md (múltiplos de 4 dp). */
 object Spacing {
     val xxs = 2.dp
     val xs = 4.dp
@@ -14,7 +13,6 @@ object Spacing {
     val xxl = 24.dp
 }
 
-/** Radios de DESIGN.md. */
 object Radius {
     val small = RoundedCornerShape(8.dp)
     val medium = RoundedCornerShape(16.dp)
@@ -22,7 +20,6 @@ object Radius {
     val full = RoundedCornerShape(percent = 50)
 }
 
-/** Medidas fijas de componentes (DESIGN.md §Componentes y §Reglas mobile). */
 object Sizes {
     val minTouchTarget = 48.dp
     val radarHeight = 310.dp

@@ -13,7 +13,6 @@ import com.alvarez.overhead.domain.query.InvalidReason
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
-/** Lo que emite cada refresco del radar mientras avanza (ADR-0005). */
 internal sealed interface RadarUpdate {
     data object Started : RadarUpdate
 
@@ -24,7 +23,6 @@ internal sealed interface RadarUpdate {
     data class RouteResolved(val callsign: String, val route: Route?) : RadarUpdate
 }
 
-/** Lo que emite cada búsqueda mientras avanza (ADR-0005). */
 internal sealed interface SearchUpdate {
     data object Cleared : SearchUpdate
 
@@ -39,7 +37,6 @@ internal sealed interface SearchUpdate {
     data class RouteResolved(val callsign: String, val route: Route?) : SearchUpdate
 }
 
-/** Durante un refresco, la lista anterior sigue visible con el indicador (SPEC-0001 RN-8). */
 internal fun RadarState.reduce(update: RadarUpdate): RadarState = when (update) {
     RadarUpdate.Started -> if (this is RadarState.Success) copy(isRefreshing = true) else RadarState.Loading
 
@@ -110,5 +107,4 @@ private fun List<FlightCardUi>.withRoute(callsign: String, route: Route?): List<
     return map { card -> if (card.callsign == callsign) card.copy(route = routeUi) else card }
 }
 
-/** IATA si existe; si no, ICAO; si no, el nombre (SPEC-0002 §Casos borde). */
 private fun Airport.shortCode(): String = iata ?: icao ?: name ?: "?"

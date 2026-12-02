@@ -4,7 +4,6 @@ import com.alvarez.overhead.domain.model.FlightPhase
 import com.alvarez.overhead.domain.model.GeoPoint
 import java.time.LocalTime
 
-/** Datos de ejemplo para las `@Preview`, basados en vuelos reales de las fixtures. */
 internal object PreviewData {
     val radarFlights = listOf(
         FlightCardUi(

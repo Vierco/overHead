@@ -10,11 +10,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Decide la pantalla inicial (SPEC-0003 RF-1 y RF-4): la bienvenida si aún no se ha visto o la principal.
- * Lee DataStore fuera del hilo principal; mientras tanto [startDestination] es `null` y el NavHost no se
- * compone, así que se ve el fondo de la ventana (mismo color que la app) y no hay parpadeo.
- */
 @HiltViewModel
 class RootViewModel @Inject constructor(isWelcomeSeen: IsWelcomeSeenUseCase) : ViewModel() {
     private val _startDestination = MutableStateFlow<Any?>(null)

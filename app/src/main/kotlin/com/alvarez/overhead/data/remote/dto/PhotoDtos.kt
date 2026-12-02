@@ -3,7 +3,6 @@ package com.alvarez.overhead.data.remote.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Respuesta de planespotters.net (SPEC-0002 §Contratos de datos). */
 @Serializable
 data class PhotosResponseDto(val photos: List<PhotoDto> = emptyList())
 

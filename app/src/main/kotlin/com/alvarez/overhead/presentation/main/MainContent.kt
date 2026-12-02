@@ -64,10 +64,6 @@ import com.alvarez.overhead.presentation.theme.Spacing
 private const val RADIUS_KM = NearbyArea.DEFAULT_RADIUS_KM
 private const val RADAR_SKELETON_CARDS = 3
 
-/**
- * Pantalla principal sin estado (SPEC-0001, DESIGN.md): radar → «Búsqueda por ICAO» → tarjetas. Al escribir,
- * el radar se pliega y aparece «Volver al radar». Recibe estado y callbacks: es la que usan las previews.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainContent(
@@ -175,7 +171,6 @@ fun MainContent(
     }
 }
 
-/** Centro de la última zona consultada, para la cabecera. */
 private fun RadarState.center(): GeoPoint? = when (this) {
     is RadarState.Success -> center
     is RadarState.Empty -> center
@@ -333,7 +328,6 @@ private fun MainHeader(
     }
 }
 
-/** Botón circular de la cabecera (DESIGN.md): 48 dp con borde `outlineVariant`. */
 @Composable
 private fun HeaderIconButton(
     @DrawableRes icon: Int,

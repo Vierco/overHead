@@ -29,10 +29,6 @@ import com.alvarez.overhead.presentation.theme.OverHeadTheme
 import com.alvarez.overhead.presentation.theme.Radius
 import com.alvarez.overhead.presentation.theme.Spacing
 
-/**
- * Caja «Búsqueda por ICAO» (SPEC-0001 RF-9 a RF-11). Teclado en mayúsculas y sin autocorrección; la acción
- * `Search` busca sin esperar al debounce. La validación la decide `domain`: aquí solo se muestra.
- */
 @Composable
 fun CallsignSearchField(
     query: String,

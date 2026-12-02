@@ -14,12 +14,6 @@ import kotlin.coroutines.cancellation.CancellationException
 private const val TAG = "SafeApiCall"
 private const val HTTP_TOO_MANY_REQUESTS = 429
 
-/**
- * Ejecuta una llamada de red en [dispatcher] y traduce sus excepciones a [DataError] (RULES.md §Errores).
- *
- * - `CancellationException` se **relanza siempre**: la cancelación es el mecanismo de ADR-0005.
- * - Solo se registra el tipo de error, nunca la URL ni el cuerpo (contienen la ubicación).
- */
 suspend fun <T> safeApiCall(dispatcher: CoroutineDispatcher, call: suspend () -> T): Result<T, DataError> =
     withContext(dispatcher) {
         try {

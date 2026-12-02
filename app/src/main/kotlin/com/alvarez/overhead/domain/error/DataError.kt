@@ -1,6 +1,5 @@
 package com.alvarez.overhead.domain.error
 
-/** Fallos de una fuente de datos remota, ya traducidos desde las excepciones de red (RULES.md §Errores). */
 sealed interface DataError {
     data object NoConnection : DataError
 

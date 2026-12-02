@@ -3,7 +3,6 @@ package com.alvarez.overhead.data.remote.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Ruta de vrs-standing-data.adsb.lol (SPEC-0002 §Contratos de datos). */
 @Serializable
 data class RouteDto(
     val callsign: String? = null,

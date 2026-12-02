@@ -23,15 +23,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * Ubicación aproximada con Fused Location Provider (ADR-0007).
- *
- * - Solo `ACCESS_COARSE_LOCATION` y una única posición por refresco: no hay seguimiento continuo.
- * - Cancelable: `await(cancellationTokenSource)` cancela la petición al proveedor si se cancela la
- *   corrutina, que es lo que hace `flatMapLatest` con un refresco nuevo (ADR-0005).
- * - Si no hay posición en [CURRENT_LOCATION_TIMEOUT], se usa la última conocida.
- * - Nunca registra la ubicación en los logs (SECURITY_MOBILE.md).
- */
 class FusedLocationRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val client: FusedLocationProviderClient,

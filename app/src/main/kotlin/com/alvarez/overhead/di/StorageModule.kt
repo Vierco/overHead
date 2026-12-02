@@ -12,7 +12,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Persistencia local (SPEC-0003). Una sola instancia de DataStore por fichero, como exige la librería. */
 @Module
 @InstallIn(SingletonComponent::class)
 object StorageModule {

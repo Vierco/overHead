@@ -9,10 +9,6 @@ private const val FALLBACK_PAGE = "https://www.planespotters.net"
 private const val SAFE_HOST = "planespotters.net"
 private const val HTTPS = "https"
 
-/**
- * Primera foto de la respuesta (SPEC-0002 RN-5). Se prefiere `thumbnail_large` (498 × 280) y, si falta,
- * `thumbnail`. Sin imagen no hay foto. La atribución nunca queda vacía (SPEC-0002 §Casos borde).
- */
 fun PhotosResponseDto.toAircraftPhoto(): AircraftPhoto? {
     val photo = photos.firstOrNull() ?: return null
     val imageUrl = (photo.thumbnailLarge?.src ?: photo.thumbnail?.src)?.takeIf { it.isNotBlank() } ?: return null
@@ -23,10 +19,6 @@ fun PhotosResponseDto.toAircraftPhoto(): AircraftPhoto? {
     )
 }
 
-/**
- * El enlace se abre en el navegador, así que solo se acepta `https` en `planespotters.net` o un subdominio
- * (SPEC-0002 RN-6, SECURITY_MOBILE.md). Cualquier otro se sustituye por la portada.
- */
 private fun String.isSafePlanespottersLink(): Boolean {
     val uri = runCatching { URI(this) }.getOrNull() ?: return false
     val host = uri.host?.lowercase() ?: return false

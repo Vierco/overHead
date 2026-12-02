@@ -3,7 +3,6 @@ package com.alvarez.overhead.presentation.detail
 import com.alvarez.overhead.domain.model.FlightPhase
 import com.alvarez.overhead.domain.model.Wind
 
-/** Datos de ejemplo para las `@Preview`, basados en la fixture real `hex_348383.json`. */
 internal object DetailPreviewData {
     val loaded = DetailUiState(
         title = "IBB8AQ",

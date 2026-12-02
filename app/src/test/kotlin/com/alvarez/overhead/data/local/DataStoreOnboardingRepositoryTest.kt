@@ -21,7 +21,6 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** DataStore real sobre un fichero temporal: comprueba lo que de verdad se guarda en disco (SPEC-0003). */
 class DataStoreOnboardingRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()

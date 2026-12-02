@@ -19,10 +19,6 @@ import retrofit2.create
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
-/**
- * Red (ADR-0003): un `OkHttpClient` base con timeouts explícitos y una instancia de Retrofit por host.
- * Las URLs base salen de `BuildConfig`. Solo el cliente de planespotters lleva el User-Agent propio.
- */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {

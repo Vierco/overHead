@@ -23,12 +23,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.TimeSource
 
-/**
- * Aviones de adsb.lol con caché por query (ADR-0004).
- *
- * Para cada query: si la caché tiene un resultado válido, se devuelve **sin llamada de red**; si no, se va
- * a red y se guarda. Los errores no se cachean. En ambos casos se actualiza el [AircraftIndex] del detalle.
- */
 @Singleton
 class AircraftRepositoryImpl @Inject constructor(
     private val service: AdsbLolService,
@@ -83,6 +77,5 @@ class AircraftRepositoryImpl @Inject constructor(
             .onSuccess { callsignCache.put(query.cacheKey, it) }
     }
 
-    /** `Locale.ROOT` para que el separador decimal sea siempre un punto, sea cual sea el idioma del móvil. */
     private fun Double.toCoordinate(): String = String.format(Locale.ROOT, "%.2f", this)
 }

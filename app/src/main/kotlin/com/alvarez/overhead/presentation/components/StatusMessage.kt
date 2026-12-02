@@ -26,10 +26,6 @@ import com.alvarez.overhead.presentation.theme.OverHeadTheme
 import com.alvarez.overhead.presentation.theme.Sizes
 import com.alvarez.overhead.presentation.theme.Spacing
 
-/**
- * Estado de pantalla común (DESIGN.md §Estados): icono o progreso, mensaje, pista y una acción. Nunca se
- * comunica solo con color. Es una región «viva» para que TalkBack anuncie los cambios.
- */
 @Composable
 fun StatusMessage(
     message: String,

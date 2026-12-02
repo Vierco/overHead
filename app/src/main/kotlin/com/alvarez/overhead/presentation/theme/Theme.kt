@@ -9,7 +9,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Colores semánticos que Material 3 no tiene como rol (DESIGN.md §Color, «Semánticos»). */
 @Immutable
 data class OverHeadColors(
     val success: Color,
@@ -49,10 +48,6 @@ private val semanticColors = OverHeadColors(
 
 private val localOverHeadColors = staticCompositionLocalOf { semanticColors }
 
-/**
- * Tema único de la app. **Solo claro** (decisión del desarrollador, DESIGN.md): no depende del modo del
- * sistema ni usa color dinámico. Se aplica una sola vez, en `MainActivity`.
- */
 @Composable
 fun OverHeadTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(localOverHeadColors provides semanticColors) {
@@ -64,7 +59,6 @@ fun OverHeadTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Acceso a los colores semánticos: `OverHeadTheme.colors.success`. */
 object OverHeadTheme {
     val colors: OverHeadColors
         @Composable

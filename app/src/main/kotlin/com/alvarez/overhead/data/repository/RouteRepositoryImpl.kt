@@ -20,10 +20,6 @@ private const val HTTP_NOT_FOUND = 404
 private const val PREFIX_LENGTH = 2
 private val NOT_FOUND = Result.Failure(DataError.Server(HTTP_NOT_FOUND))
 
-/**
- * Rutas estimadas con caché de sesión (ADR-0004 §3). Un `404` significa «sin ruta conocida»: no es un
- * error y también se cachea, para no repetir la petición en cada refresco del radar.
- */
 @Singleton
 class RouteRepositoryImpl @Inject constructor(
     private val service: RouteService,
@@ -45,6 +41,5 @@ class RouteRepositoryImpl @Inject constructor(
         return result.onSuccess { cache.put(routeCallsign, RouteLookup(it)) }
     }
 
-    /** Envoltorio para poder cachear también la ausencia de ruta (`null`). */
     private data class RouteLookup(val route: Route?)
 }

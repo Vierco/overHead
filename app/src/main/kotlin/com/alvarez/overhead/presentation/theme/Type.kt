@@ -8,14 +8,12 @@ import androidx.compose.ui.unit.sp
 
 private val base = Typography()
 
-/** Escala de Material 3 con los pesos y tamaños de Stitch (DESIGN.md §Tipografía). Fuente del sistema. */
 internal val overHeadTypography = base.copy(
     titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Black),
     titleMedium = base.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Black),
     titleSmall = base.titleSmall.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold),
 )
 
-/** Estilos monoespaciados para datos y etiquetas. Mínimo 11sp por legibilidad (DESIGN.md). */
 object MonoText {
     val label = TextStyle(
         fontFamily = FontFamily.Monospace,

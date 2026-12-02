@@ -7,11 +7,6 @@ import com.alvarez.overhead.domain.query.AircraftHex
 import com.alvarez.overhead.domain.repository.AircraftRepository
 import javax.inject.Inject
 
-/**
- * Avión del detalle a partir del hex que llega por navegación (SPEC-0002 RF-2).
- *
- * Un hex inválido no llega al repositorio (RN-1): se trata como «no encontrado».
- */
 class GetAircraftUseCase @Inject constructor(private val aircraftRepository: AircraftRepository) {
     suspend operator fun invoke(hex: String): Result<AircraftSnapshot, DetailError> {
         if (!AircraftHex.isValid(hex)) return Result.Failure(DetailError.NotFound)

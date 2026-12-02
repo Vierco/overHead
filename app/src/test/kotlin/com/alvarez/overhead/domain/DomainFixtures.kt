@@ -6,7 +6,6 @@ import com.alvarez.overhead.domain.model.Altitude
 import com.alvarez.overhead.domain.model.NearbyAircraft
 import com.alvarez.overhead.domain.query.CallsignQuery
 
-/** Datos de prueba de domain. Los valores por defecto son de un vuelo real (fixture `callsign_ibe0654.json`). */
 fun aircraft(
     hex: String = "345691",
     callsign: String? = "IBE0654",
@@ -34,7 +33,6 @@ fun nearby(
     bearingDeg = 42.0,
 )
 
-/** Construye una [CallsignQuery] válida; falla el test si el texto no lo es. */
 fun callsignQuery(raw: String): CallsignQuery {
     val query = (CallsignQuery.parse(raw) as? Result.Success)?.value
     return checkNotNull(query) { "«$raw» no es un indicativo válido" }

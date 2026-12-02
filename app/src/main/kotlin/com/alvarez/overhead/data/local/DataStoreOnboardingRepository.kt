@@ -11,10 +11,6 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * «Bienvenida vista» en DataStore Preferences (SPEC-0003). Es un único booleano no sensible en el
- * almacenamiento privado de la app (SECURITY_MOBILE.md §Persistencia).
- */
 @Singleton
 class DataStoreOnboardingRepository @Inject constructor(private val dataStore: DataStore<Preferences>) :
     OnboardingRepository {

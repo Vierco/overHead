@@ -7,10 +7,6 @@ import com.alvarez.overhead.domain.model.Route
 
 private const val MIN_AIRPORTS = 2
 
-/**
- * Origen = primer aeropuerto y destino = último; las escalas intermedias se omiten. Con menos de dos
- * aeropuertos no hay ruta (SPEC-0002 RN-4).
- */
 fun RouteDto.toRoute(): Route? {
     if (airports.size < MIN_AIRPORTS) return null
     return Route(origin = airports.first().toAirport(), destination = airports.last().toAirport())

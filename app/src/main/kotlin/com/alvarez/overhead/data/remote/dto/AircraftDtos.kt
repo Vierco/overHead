@@ -4,14 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Respuesta común de `/v2/point`, `/v2/callsign` y `/v2/hex` de adsb.lol (SPEC-0001 y SPEC-0002). */
 @Serializable
 data class AircraftResponseDto(val ac: List<AircraftDto> = emptyList())
 
-/**
- * Un avión según adsb.lol. Todos los campos son opcionales: la API omite los que el avión no emite.
- * Solo se declaran los que usa la app; el resto se ignora (`ignoreUnknownKeys`).
- */
 @Serializable
 data class AircraftDto(
     val hex: String? = null,

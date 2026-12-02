@@ -46,10 +46,6 @@ import com.alvarez.overhead.presentation.theme.Spacing
 
 private const val ICON_POINTING_RIGHT = 90f
 
-/**
- * Tarjeta de un vuelo (DESIGN.md §FlightCard). Toda la tarjeta es un único botón para TalkBack, con una
- * descripción completa y en unidades habladas. El más cercano del radar lleva la cinta «En cabecera».
- */
 @Composable
 fun FlightCard(card: FlightCardUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = cardDescription(card)
@@ -189,10 +185,6 @@ private fun RouteTitle(card: FlightCardUi) {
     }
 }
 
-/**
- * Datos del vuelo con el ancho de su contenido. Si no caben en una línea (pantalla estrecha o letra grande
- * del sistema), pasan a la siguiente en lugar de partirse a media palabra.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TelemetryRow(card: FlightCardUi, modifier: Modifier = Modifier) {
@@ -232,7 +224,6 @@ private fun Telemetry(label: String, value: String, valueColor: Color = Color.Un
     }
 }
 
-/** «IBE0654, de MAD a BIO, 4.900 pies, 235 nudos, a 4,6 kilómetros, en ascenso». */
 @Composable
 private fun cardDescription(card: FlightCardUi): String {
     val parts = buildList {

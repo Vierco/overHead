@@ -14,10 +14,8 @@ import kotlin.math.roundToInt
 
 private const val ON_GROUND = "ground"
 
-/** Un indicativo útil solo tiene `A-Z0-9`; ADS-B rellena con `@` los vacíos (`"@@@@@@@@"`). */
 private val VALID_CALLSIGN = Regex("[A-Z0-9]{1,8}")
 
-/** DTO de adsb.lol → [Aircraft]. `null` si no trae hex, que es el identificador obligatorio. */
 fun AircraftDto.toAircraft(): Aircraft? {
     val id = hex?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
     return Aircraft(
@@ -40,10 +38,6 @@ fun AircraftDto.toAircraft(): Aircraft? {
     )
 }
 
-/**
- * DTO de `/v2/point` → [NearbyAircraft]. `null` si falta la distancia o el rumbo, porque sin ellos no se
- * puede situar en el radar (SPEC-0001 RN-3).
- */
 fun AircraftDto.toNearbyAircraft(): NearbyAircraft? {
     val distanceNm = dst ?: return null
     val bearing = dir ?: return null
@@ -51,7 +45,6 @@ fun AircraftDto.toNearbyAircraft(): NearbyAircraft? {
     return NearbyAircraft(aircraft = aircraft, distanceKm = nauticalMilesToKm(distanceNm), bearingDeg = bearing)
 }
 
-/** `"ground"` → en tierra; número → pies; cualquier otra cosa → desconocida, sin romper el parseo. */
 private fun JsonPrimitive?.toAltitude(): Altitude? = when {
     this == null -> null
     isString && content == ON_GROUND -> Altitude.OnGround
@@ -59,7 +52,6 @@ private fun JsonPrimitive?.toAltitude(): Altitude? = when {
     else -> doubleOrNull?.let { Altitude.Barometric(it.roundToInt()) }
 }
 
-/** El viento solo tiene sentido con dirección y velocidad a la vez (SPEC-0002 §Casos borde). */
 private fun AircraftDto.toWind(): Wind? {
     val direction = windDirection ?: return null
     val speed = windSpeed ?: return null

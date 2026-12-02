@@ -8,7 +8,6 @@ import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.query.InvalidReason
 import java.time.LocalTime
 
-/** Estado completo de la pantalla principal (SPEC-0001 §Estados de UI). */
 @Immutable
 data class MainUiState(
     val query: String = "",
@@ -17,10 +16,8 @@ data class MainUiState(
     val search: SearchState = SearchState.Idle,
 )
 
-/** RADAR con la caja vacía; SEARCH en cuanto hay texto (el radar se pliega). */
 enum class MainMode { RADAR, SEARCH }
 
-/** Estado del permiso de ubicación, que comprueba la UI (es de Android) y comunica al ViewModel. */
 enum class LocationPermission { UNKNOWN, GRANTED, REQUIRED, PERMANENTLY_DENIED }
 
 @Immutable
@@ -29,15 +26,12 @@ sealed interface RadarState {
 
     data object PermissionDenied : RadarState
 
-    /** Localizando y consultando la zona (una sola llamada al use case). */
     data object Loading : RadarState
 
-    /** Ningún avión en vuelo en la zona; [center] es su centro redondeado. */
     data class Empty(val center: GeoPoint) : RadarState
 
     data class Error(val error: NearbyError) : RadarState
 
-    /** [center] es el centro redondeado de la zona consultada, el que se envía a la API (SPEC-0001 RN-1). */
     data class Success(
         val flights: List<FlightCardUi>,
         val center: GeoPoint,
@@ -50,7 +44,6 @@ sealed interface RadarState {
 sealed interface SearchState {
     data object Idle : SearchState
 
-    /** Texto no válido: ayuda bajo la caja y ninguna petición (RN-11). */
     data class Invalid(val reason: InvalidReason) : SearchState
 
     data object Loading : SearchState
@@ -62,7 +55,6 @@ sealed interface SearchState {
     data class Success(val flights: List<FlightCardUi>) : SearchState
 }
 
-/** Lo que pinta una tarjeta. Valores en bruto: el formato (unidades, idioma) lo pone la UI. */
 @Immutable
 data class FlightCardUi(
     val hex: String,

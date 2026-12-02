@@ -10,7 +10,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Cliente de Play Services para la ubicación (ADR-0007). */
 @Module
 @InstallIn(SingletonComponent::class)
 object LocationModule {

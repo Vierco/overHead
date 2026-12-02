@@ -416,7 +416,6 @@ class MainViewModelTest {
     private fun nearbyResult(vararg flights: NearbyAircraft): Result<NearbyFlights, NearbyError> =
         Result.Success(NearbyFlights(area = area, flights = flights.toList()))
 
-    /** Registra todos los estados que llegan a la UI, para comprobar que uno concreto nunca aparece. */
     private fun TestScope.recordRadarHexes(viewModel: MainViewModel): List<List<String>> {
         val seen = mutableListOf<List<String>>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

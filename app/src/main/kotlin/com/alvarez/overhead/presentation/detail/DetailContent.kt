@@ -81,10 +81,6 @@ private val photoShadow = 18.dp
 private val airlineBadgeSize = 52.dp
 private val iconCircleSize = 36.dp
 
-/**
- * Detalle de un vuelo sin estado (SPEC-0002, DESIGN.md §Detalle): foto atribuida, tarjeta de ruta y
- * telemetría. La ruta y la foto tienen su propio estado y, si faltan, el resto se ve igual.
- */
 @Composable
 fun DetailContent(
     state: DetailUiState,
@@ -302,7 +298,6 @@ private fun RouteTitle(route: SectionState<RouteDetailUi>) {
     }
 }
 
-/** Código ICAO de la aerolínea en texto: sin logos (son marcas registradas, DESIGN.md). */
 @Composable
 private fun AirlineBadge(airlineCode: String?) {
     Box(
@@ -325,7 +320,6 @@ private fun AirlineBadge(airlineCode: String?) {
     }
 }
 
-/** Fase con color semántico **y** texto: nunca solo color. */
 @Composable
 private fun PhaseBadge(phase: FlightPhase) {
     val name = phase.nameRes() ?: return
@@ -471,7 +465,6 @@ private fun HeadingRow(detail: FlightDetailUi) {
     )
 }
 
-/** Fila de telemetría (DESIGN.md §Detalle): icono en círculo, etiqueta, valor grande, detalle y distintivo. */
 @Composable
 private fun TelemetryRow(
     @DrawableRes icon: Int,

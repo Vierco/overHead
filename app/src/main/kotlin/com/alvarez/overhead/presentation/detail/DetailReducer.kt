@@ -8,7 +8,6 @@ import com.alvarez.overhead.domain.model.Altitude
 import com.alvarez.overhead.domain.model.Route
 import com.alvarez.overhead.domain.query.Callsigns
 
-/** Lo que emite cada carga del detalle mientras avanza. */
 internal sealed interface DetailUpdate {
     data object Started : DetailUpdate
 
@@ -76,5 +75,4 @@ private fun Route.toUi(): RouteDetailUi = RouteDetailUi(
     destinationName = destination.city ?: destination.name,
 )
 
-/** IATA si existe; si no, ICAO; si no, el nombre (SPEC-0002 §Casos borde). */
 private fun Airport.shortCode(): String = iata ?: icao ?: name ?: "?"

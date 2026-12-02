@@ -13,19 +13,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Estado de la bienvenida / «Acerca de» (SPEC-0003 §Estados de UI). */
 @Immutable
-data class AboutUiState(
-    /** `true`: botón «Comenzar» (primer arranque). `false`: «Volver» (desde el «?»). */
-    val firstLaunch: Boolean,
-    /** «Bienvenida vista» ya guardada: la UI navega a la pantalla principal. */
-    val started: Boolean = false,
-)
+data class AboutUiState(val firstLaunch: Boolean, val started: Boolean = false)
 
-/**
- * Bienvenida y «Acerca de» (SPEC-0003). El modo llega por la ruta (`AboutRoute.firstLaunch`) vía
- * [SavedStateHandle]. Solo el modo primer arranque escribe, y solo al pulsar «Comenzar» (RN-1, RN-2).
- */
 @HiltViewModel
 class AboutViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -38,10 +28,6 @@ class AboutViewModel @Inject constructor(
 
     private var starting = false
 
-    /**
-     * «Comenzar»: guarda y **después** avisa a la UI para navegar. Si se navegara antes, el ViewModel se
-     * destruiría al quitar la bienvenida de la pila y podría cancelar la escritura. Ignora dobles toques.
-     */
     fun onStart() {
         if (!_uiState.value.firstLaunch || starting) return
         starting = true
@@ -52,7 +38,6 @@ class AboutViewModel @Inject constructor(
     }
 
     companion object {
-        /** Mismo nombre que la propiedad de `AboutRoute`. */
         const val FIRST_LAUNCH_ARG = "firstLaunch"
     }
 }

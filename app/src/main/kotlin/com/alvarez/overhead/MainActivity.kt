@@ -10,7 +10,6 @@ import com.alvarez.overhead.presentation.navigation.OverHeadNavHost
 import com.alvarez.overhead.presentation.theme.OverHeadTheme
 import dagger.hilt.android.AndroidEntryPoint
 
-/** Única Activity: edge-to-edge con iconos de sistema oscuros (solo tema claro, DESIGN.md) y el grafo. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

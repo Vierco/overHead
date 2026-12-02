@@ -18,10 +18,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/**
- * Pantalla principal conectada a su ViewModel. Solo hace lo que es de Android: comprobar y pedir el permiso
- * de ubicación y abrir los ajustes. Todo lo demás lo pinta [MainContent], que no tiene estado.
- */
 @Composable
 fun MainScreen(
     onFlightClick: (hex: String) -> Unit,

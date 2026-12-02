@@ -22,16 +22,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Detalle de un avión (SPEC-0002).
- *
- * - Solo recibe el **hex**, de la ruta de navegación vía [SavedStateHandle] (sobrevive a la muerte del
- *   proceso). El resto lo pide a los use cases: memoria primero y, si no está, la red.
- * - Con el avión cargado, la ruta y la foto se piden **en paralelo** y cada una por su lado: si falla una, la
- *   otra se muestra igual.
- * - Son hijas del flujo de carga: «Reintentar» (otro `flatMapLatest`) o salir de la pantalla (`viewModelScope`)
- *   las cancelan, y con ellas sus peticiones HTTP (ADR-0005).
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DetailViewModel @Inject constructor(
@@ -40,7 +30,6 @@ class DetailViewModel @Inject constructor(
     private val getRoute: GetRouteUseCase,
     private val getPhoto: GetPhotoUseCase,
 ) : ViewModel() {
-    /** Mismo nombre que la propiedad de `DetailRoute`. Si faltara, el hex vacío acaba en «no encontrado». */
     private val hex: String = savedStateHandle.get<String>(HEX_ARG).orEmpty()
 
     private val loadRequests = MutableStateFlow(1)
@@ -50,7 +39,6 @@ class DetailViewModel @Inject constructor(
         .scan(DetailUiState()) { state, update -> state.reduce(update) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, DetailUiState())
 
-    /** Solo se ofrece en el estado de error del avión (SPEC-0002 RF-7). */
     fun onRetry() {
         loadRequests.update { it + 1 }
     }

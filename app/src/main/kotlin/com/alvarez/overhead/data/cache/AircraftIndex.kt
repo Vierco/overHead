@@ -8,13 +8,6 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Índice `hex → avión` con el último resultado del radar y el último de la búsqueda (SPEC-0002 RN-2).
- *
- * Permite abrir el detalle solo con el hex, sin otra petición. Si un hex está en los dos, gana el del
- * radar, porque lleva la distancia al usuario. Se pierde al morir el proceso: entonces el detalle va a
- * `/v2/hex`.
- */
 @Singleton
 class AircraftIndex @Inject constructor() {
     private val mutex = Mutex()

@@ -36,14 +36,6 @@ import java.time.Clock
 import java.time.LocalTime
 import javax.inject.Inject
 
-/**
- * Pantalla principal: radar + búsqueda por indicativo (SPEC-0001).
- *
- * **Cancelación por construcción (ADR-0005).** Hay dos flujos independientes, cada uno con
- * `flatMapLatest`: cuando llega una búsqueda (o un refresco) nueva, se cancela la corrutina de la
- * anterior, y con ella su petición HTTP, la espera de ubicación y las rutas pendientes. Una consulta
- * cancelada no puede emitir, así que sus resultados nunca llegan a [uiState].
- */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -75,10 +67,6 @@ class MainViewModel @Inject constructor(
         .flatMapLatest { parsed -> searchUpdates(parsed) }
         .scan<SearchUpdate, SearchState>(SearchState.Idle) { state, update -> state.reduce(update) }
 
-    /**
-     * `Eagerly`: los flujos viven lo mismo que el ViewModel (el de la pantalla principal sigue vivo mientras
-     * el detalle está abierto), así que al volver se conservan la lista y la búsqueda sin repetir consultas.
-     */
     val uiState: StateFlow<MainUiState> =
         combine(queryText, permission, radarState, searchState) { query, perm, radar, search ->
             MainUiState(
@@ -93,7 +81,6 @@ class MainViewModel @Inject constructor(
         queryText.value = text
     }
 
-    /** Acción `Search` del teclado: busca ya, sin esperar al debounce (RF-10). */
     fun onSearch() {
         submissions.update { previous -> Submission(queryText.value, id = (previous?.id ?: 0) + 1) }
     }
@@ -102,20 +89,14 @@ class MainViewModel @Inject constructor(
         searchRetries.update { it + 1 }
     }
 
-    /** Vacía la caja: el radar vuelve y la búsqueda en curso se cancela (RF-3). */
     fun onBackToRadar() {
         queryText.value = ""
     }
 
-    /** Deslizar, botón de refresco o Reintentar del radar (RF-8). */
     fun onRefresh() {
         if (permission.value == LocationPermission.GRANTED) refreshRequests.update { it + 1 }
     }
 
-    /**
-     * Comprobación del permiso al mostrarse la pantalla o al volver a ella. Si se denegó para siempre y sigue
-     * sin concederse, se mantiene «denegado» para ofrecer los ajustes en vez de volver a preguntar.
-     */
     fun onPermissionChecked(granted: Boolean) {
         when {
             granted -> setPermission(LocationPermission.GRANTED)
@@ -123,7 +104,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /** Respuesta al diálogo del sistema. */
     fun onPermissionResult(granted: Boolean, permanentlyDenied: Boolean) {
         setPermission(
             when {
@@ -134,7 +114,6 @@ class MainViewModel @Inject constructor(
         )
     }
 
-    /** Al pasar a concedido se lanza el primer refresco (SPEC-0001 §Casos borde). */
     private fun setPermission(status: LocationPermission) {
         val wasGranted = permission.value == LocationPermission.GRANTED
         permission.value = status
@@ -181,10 +160,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Rutas de las tarjetas en paralelo, como mucho [MAX_PARALLEL_ROUTES] a la vez (SPEC-0001 RNF-5). Son
-     * hijas del flujo de la consulta: si llega otra, se cancelan con ella.
-     */
     private fun CoroutineScope.loadRoutes(callsigns: List<String>, onResolved: suspend (String, Route?) -> Unit) {
         val permits = Semaphore(MAX_PARALLEL_ROUTES)
         callsigns.distinct().forEach { callsign ->
@@ -202,7 +177,6 @@ class MainViewModel @Inject constructor(
         LocationPermission.GRANTED -> this
     }
 
-    /** Cada pulsación de «Buscar» es distinta (por [id]), aunque el texto se repita. */
     private data class Submission(val text: String, val id: Int)
 
     companion object {

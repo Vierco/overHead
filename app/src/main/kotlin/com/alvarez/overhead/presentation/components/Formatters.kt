@@ -27,24 +27,16 @@ private val spanish: Locale = Locale.forLanguageTag("es-ES")
 private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private const val FULL_CIRCLE_DEG = 360
 
-/** 34000 → «34.000». */
 fun formatThousands(value: Int): String = NumberFormat.getIntegerInstance(spanish).format(value)
 
-/** 4.643 → «4,6». */
 fun formatOneDecimal(value: Double): String = String.format(spanish, "%.1f", value)
 
-/** 0.776 → «0,78» (número de Mach). */
 fun formatTwoDecimals(value: Double): String = String.format(spanish, "%.2f", value)
 
 fun formatTime(time: LocalTime): String = time.format(timeFormatter)
 
-/**
- * Coordenadas con punto decimal («42.81, -1.68»): con coma decimal se confundirían con el separador.
- * Ya vienen redondeadas a 2 decimales por la zona (SPEC-0001 RN-1).
- */
 fun formatCoordinates(point: GeoPoint): String = String.format(Locale.ROOT, "%.2f, %.2f", point.lat, point.lon)
 
-/** 42.3 → «042». */
 fun formatHeading(degrees: Double): String = "%03d".format(spanish, degrees.roundToInt().mod(FULL_CIRCLE_DEG))
 
 fun formatFlightLevel(feet: Int): String = "%03d".format(spanish, flightLevel(feet))
@@ -63,7 +55,6 @@ fun speedText(knots: Int?): String =
 @ReadOnlyComposable
 fun distanceText(km: Double): String = stringResource(R.string.unit_km, formatOneDecimal(km))
 
-/** «↑ +1.200 fpm», «→ Crucero», «↓ −800 fpm». Siempre con flecha y texto, nunca solo color. */
 @Composable
 @ReadOnlyComposable
 fun phaseText(phase: FlightPhase, verticalRateFpm: Int?): String {
@@ -76,7 +67,6 @@ fun phaseText(phase: FlightPhase, verticalRateFpm: Int?): String {
     }
 }
 
-/** Colores semánticos de la fase, todos con contraste AA como texto (DESIGN.md). */
 @Composable
 @ReadOnlyComposable
 fun phaseColor(phase: FlightPhase): Color = when (phase) {
@@ -113,7 +103,6 @@ fun InvalidReason.messageRes(): Int = when (this) {
     InvalidReason.TOO_LONG -> R.string.search_invalid_too_long
 }
 
-/** Nombre de la fase («Ascenso»), o `null` si se desconoce. */
 @StringRes
 fun FlightPhase.nameRes(): Int? = when (this) {
     FlightPhase.CLIMB -> R.string.phase_name_climb

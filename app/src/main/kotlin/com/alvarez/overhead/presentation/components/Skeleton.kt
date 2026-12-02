@@ -47,10 +47,6 @@ private const val PHOTO_ASPECT = 16f / 9f
 private const val CARD_TELEMETRY_ITEMS = 4
 private const val DETAIL_TELEMETRY_ROWS = 4
 
-/**
- * Brillo que recorre los bloques de carga (DESIGN.md §Estados). Solo usa tokens del tema y, si el usuario
- * ha quitado las animaciones del sistema, devuelve un color plano.
- */
 @Composable
 fun rememberShimmerBrush(): Brush {
     val base = MaterialTheme.colorScheme.surfaceVariant
@@ -71,16 +67,11 @@ fun rememberShimmerBrush(): Brush {
     )
 }
 
-/** Bloque gris con brillo: la pieza base de todos los skeletons. */
 @Composable
 fun SkeletonBlock(modifier: Modifier = Modifier, brush: Brush = rememberShimmerBrush(), shape: Shape = Radius.small) {
     Box(modifier = modifier.background(brush, shape))
 }
 
-/**
- * Lista de tarjetas fantasma mientras se cargan los vuelos. Para TalkBack es un único elemento que anuncia
- * [description]; los bloques en sí no se leen.
- */
 @Composable
 fun LoadingCards(description: String, count: Int, modifier: Modifier = Modifier) {
     val brush = rememberShimmerBrush()
@@ -95,7 +86,6 @@ fun LoadingCards(description: String, count: Int, modifier: Modifier = Modifier)
     }
 }
 
-/** Misma forma que `FlightCard`: recuadro del tipo, título, subtítulo y fila de datos. */
 @Composable
 fun FlightCardSkeleton(brush: Brush = rememberShimmerBrush()) {
     SkeletonCard {
@@ -116,13 +106,11 @@ fun FlightCardSkeleton(brush: Brush = rememberShimmerBrush()) {
     }
 }
 
-/** Barra del tamaño de `MAD → BIO` mientras llega la ruta. */
 @Composable
 fun RouteSkeleton(height: Dp, modifier: Modifier = Modifier) {
     SkeletonBlock(modifier.size(width = 110.dp, height = height))
 }
 
-/** Foto, tarjeta de ruta y telemetría fantasma mientras se carga el avión del detalle. */
 @Composable
 fun DetailSkeleton(description: String, modifier: Modifier = Modifier) {
     val brush = rememberShimmerBrush()

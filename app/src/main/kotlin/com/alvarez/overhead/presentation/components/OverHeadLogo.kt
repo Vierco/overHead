@@ -12,7 +12,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.alvarez.overhead.R
 
-/** Logotipo de texto «overHEAD»: «over» en `onSurface` y «HEAD» en `primary` (DESIGN.md §Identidad). */
 @Composable
 fun OverHeadLogo(modifier: Modifier = Modifier) {
     val head = MaterialTheme.colorScheme.primary

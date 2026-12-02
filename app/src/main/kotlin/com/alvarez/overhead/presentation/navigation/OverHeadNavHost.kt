@@ -14,10 +14,6 @@ import com.alvarez.overhead.presentation.about.AboutScreen
 import com.alvarez.overhead.presentation.detail.DetailScreen
 import com.alvarez.overhead.presentation.main.MainScreen
 
-/**
- * Grafo de navegación: bienvenida/«Acerca de», pantalla principal y detalle. No se compone hasta saber la
- * pantalla inicial (ver [RootViewModel]).
- */
 @Composable
 fun OverHeadNavHost(modifier: Modifier = Modifier, rootViewModel: RootViewModel = hiltViewModel()) {
     val startDestination by rootViewModel.startDestination.collectAsStateWithLifecycle()

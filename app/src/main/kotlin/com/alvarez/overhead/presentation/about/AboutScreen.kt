@@ -35,7 +35,6 @@ import com.alvarez.overhead.presentation.theme.OverHeadTheme
 import com.alvarez.overhead.presentation.theme.Sizes
 import com.alvarez.overhead.presentation.theme.Spacing
 
-/** Bienvenida / «Acerca de» conectada a su ViewModel. Lo visual está en [AboutContent]. */
 @Composable
 fun AboutScreen(onStarted: () -> Unit, onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,10 +47,6 @@ fun AboutScreen(onStarted: () -> Unit, onBack: () -> Unit, viewModel: AboutViewM
     )
 }
 
-/**
- * Pantalla sin estado (SPEC-0003, DESIGN.md §Bienvenida): logotipo, título con IBERIA resaltada (solo texto,
- * sin logos), explicación con scroll y un botón fijo abajo, «Comenzar» o «Volver».
- */
 @Composable
 fun AboutContent(firstLaunch: Boolean, onPrimaryAction: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
@@ -99,7 +94,6 @@ fun AboutContent(firstLaunch: Boolean, onPrimaryAction: () -> Unit, modifier: Mo
     }
 }
 
-/** «Aplicación MVP para la prueba técnica de **IBERIA**», con la marca resaltada en `primary`. */
 @Composable
 private fun AboutTitle() {
     val brand = MaterialTheme.colorScheme.primary
@@ -121,7 +115,6 @@ private fun AboutParagraph(text: AnnotatedString) {
     Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
 }
 
-/** «**Radar.** Cada avión aparece…»: la palabra clave en negrita y el resto normal. */
 @Composable
 private fun titled(title: Int, body: Int): AnnotatedString = buildAnnotatedString {
     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(stringResource(title)) }

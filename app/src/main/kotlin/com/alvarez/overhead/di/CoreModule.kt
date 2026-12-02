@@ -11,7 +11,6 @@ import java.time.Clock
 import javax.inject.Singleton
 import kotlin.time.TimeSource
 
-/** Piezas transversales: dispatchers y reloj de las cachés. Los tests las sustituyen sin Hilt. */
 @Module
 @InstallIn(SingletonComponent::class)
 object CoreModule {
@@ -22,12 +21,10 @@ object CoreModule {
         override val io: CoroutineDispatcher = Dispatchers.IO
     }
 
-    /** Hora local para «Actualizado hh:mm». Inyectada para poder fijarla en los tests. */
     @Provides
     @Singleton
     fun provideClock(): Clock = Clock.systemDefaultZone()
 
-    /** Monotónico: la caducidad de la caché no depende de la hora del sistema (ADR-0004). */
     @Provides
     @Singleton
     fun provideTimeSource(): TimeSource.WithComparableMarks = TimeSource.Monotonic
