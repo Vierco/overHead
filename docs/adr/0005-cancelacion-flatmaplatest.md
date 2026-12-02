@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesta — 2026-12-01
+Aceptada — 2026-12-02
 
 ## Contexto
 
