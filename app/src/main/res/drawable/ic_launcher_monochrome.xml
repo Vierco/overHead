@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Capa monocroma (iconos temáticos, Android 13+). El sistema la tiñe de un solo color y solo usa la
+  transparencia, así que el pin va al 50 % y el avión al 100 % para que se distingan. Las rayas blancas
+  se omiten. Usa la misma geometría y el mismo encuadre que ic_launcher_foreground.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="786"
+    android:viewportHeight="786">
+
+    <group
+        android:translateX="143"
+        android:translateY="119">
+
+        <path
+            android:fillAlpha="0.5"
+            android:fillColor="#000000"
+            android:pathData="M250,96 C179.3,96 122,153.3 122,224 C122,304 226,424 250,452 L250,286 C215.8,286 188,258.2 188,224 C188,189.8 215.8,162 250,162 Z M250,96 C320.7,96 378,153.3 378,224 C378,304 274,424 250,452 L250,286 C284.2,286 312,258.2 312,224 C312,189.8 284.2,162 250,162 Z" />
+
+        <group android:name="airplane">
+            <clip-path android:pathData="M312,224 A62,62 0 1,1 188,224 A62,62 0 1,1 312,224 Z M30,140 L480,80 L480,320 L295,270 L235,235 L30,235 Z" />
+            <path
+                android:fillColor="#000000"
+                android:pathData="M186,222 L195,274 L246,244 L222,238 C207,241 195,234 186,222 Z M312,206 L452,268 C455,270 454,277 449,278 L296,242 Z M272,195 L58,178 C52,178 46,184 48,188 C50,191 56,193 64,195 L248,238 Z M196,276 C245,224 315,154 368,116 C386,103 408,100 424,108 C434,113 440,120 438,130 C435,144 418,162 392,182 C340,220 272,264 214,290 C204,292 195,284 196,276 Z" />
+            <group
+                android:rotation="-37"
+                android:translateX="358"
+                android:translateY="224">
+                <path
+                    android:fillColor="#000000"
+                    android:pathData="M-22,-14 C-22,-20 12,-20 12,-14 L12,14 C12,20 -22,20 -22,14 Z M0,0 A11,16 0 1,0 22,0 A11,16 0 1,0 0,0 Z" />
+            </group>
+            <group
+                android:rotation="-37"
+                android:translateX="255"
+                android:translateY="205">
+                <path
+                    android:fillColor="#000000"
+                    android:pathData="M-23,-15 C-23,-21 13,-21 13,-15 L13,15 C13,21 -23,21 -23,15 Z M0.5,0 A11.5,17 0 1,0 23.5,0 A11.5,17 0 1,0 0.5,0 Z" />
+            </group>
+        </group>
+    </group>
+</vector>

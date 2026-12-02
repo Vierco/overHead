@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Primer plano del icono adaptativo. Se ha convertido del SVG original de 512 × 512.
+  El lienzo pasa a 786 × 786 y el dibujo se centra con translate(143, 119): así el punto más alejado
+  (el morro, a unas 240 unidades del centro) cae dentro de la zona segura de 66 dp de los 108 dp.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="786"
+    android:viewportHeight="786">
+
+    <group
+        android:translateX="143"
+        android:translateY="119">
+
+        <!-- Pin de ubicación -->
+        <path
+            android:fillColor="#F7B718"
+            android:pathData="M250,96 C179.3,96 122,153.3 122,224 C122,304 226,424 250,452 L250,286 C215.8,286 188,258.2 188,224 C188,189.8 215.8,162 250,162 Z" />
+        <path
+            android:fillColor="#E69F00"
+            android:pathData="M250,96 C320.7,96 378,153.3 378,224 C378,304 274,424 250,452 L250,286 C284.2,286 312,258.2 312,224 C312,189.8 284.2,162 250,162 Z" />
+
+        <!-- Avión: la cola queda dentro del hueco del pin; el morro y las alas sobresalen -->
+        <group android:name="airplane">
+            <!-- Unión del círculo del hueco y del polígono (mismo sentido de giro, regla nonzero) -->
+            <clip-path android:pathData="M312,224 A62,62 0 1,1 188,224 A62,62 0 1,1 312,224 Z M30,140 L480,80 L480,320 L295,270 L235,235 L30,235 Z" />
+
+            <!-- Cola -->
+            <path
+                android:fillColor="#C91927"
+                android:pathData="M186,222 L195,274 L246,244 L222,238 C207,241 195,234 186,222 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M193,263 L233,236 L239,242 L197,270 Z" />
+
+            <!-- Ala derecha -->
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M312,206 L452,268 C455,270 454,277 449,278 L296,242 Z" />
+            <path
+                android:fillColor="#C91927"
+                android:pathData="M312,206 L452,268 C454,269 454,272 451,273 L308,216 Z" />
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M366,258 L360,268 L373,260 Z M398,265 L392,275 L405,267 Z" />
+
+            <!-- Ala izquierda -->
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M272,195 L58,178 C52,178 46,184 48,188 C50,191 56,193 64,195 L248,238 Z" />
+            <path
+                android:fillColor="#C91927"
+                android:pathData="M272,195 L58,178 C52,178 48,182 48,186 L266,207 Z" />
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M118,206 L111,218 L126,208 Z M166,218 L159,230 L174,220 Z" />
+
+            <!-- Fuselaje, panza y raya -->
+            <path
+                android:fillColor="#C91927"
+                android:pathData="M196,276 C245,224 315,154 368,116 C386,103 408,100 424,108 C434,113 440,120 438,130 C435,144 418,162 392,182 C340,220 272,264 214,290 C204,292 195,284 196,276 Z" />
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M204,286 C264,246 344,188 418,134 C428,127 436,122 438,128 C437,143 420,162 392,182 C340,220 272,264 214,290 C209,291 206,289 204,286 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M199,278 C256,232 336,168 423,126 C412,136 342,186 205,284 Z" />
+
+            <!-- Parabrisas -->
+            <path
+                android:fillColor="#8B111B"
+                android:pathData="M378,113 C387,108 397,106 405,106 L402,113 C394,114 386,116 379,120 Z M408,106 C414,106 419,107 423,109 L415,115 C411,114 408,113 405,113 Z" />
+
+            <!-- Motor derecho: translate(358, 224) rotate(-37) -->
+            <group
+                android:rotation="-37"
+                android:translateX="358"
+                android:translateY="224">
+                <path
+                    android:fillColor="#C91927"
+                    android:pathData="M-22,-14 C-22,-20 12,-20 12,-14 L12,14 C12,20 -22,20 -22,14 Z" />
+                <path
+                    android:fillColor="#D7192D"
+                    android:pathData="M0,0 A11,16 0 1,0 22,0 A11,16 0 1,0 0,0 Z" />
+                <path
+                    android:fillColor="#8B111B"
+                    android:pathData="M3.5,0 A7.5,11 0 1,0 18.5,0 A7.5,11 0 1,0 3.5,0 Z" />
+            </group>
+
+            <!-- Motor izquierdo: translate(255, 205) rotate(-37) -->
+            <group
+                android:rotation="-37"
+                android:translateX="255"
+                android:translateY="205">
+                <path
+                    android:fillColor="#C91927"
+                    android:pathData="M-23,-15 C-23,-21 13,-21 13,-15 L13,15 C13,21 -23,21 -23,15 Z" />
+                <path
+                    android:fillColor="#D7192D"
+                    android:pathData="M0.5,0 A11.5,17 0 1,0 23.5,0 A11.5,17 0 1,0 0.5,0 Z" />
+                <path
+                    android:fillColor="#8B111B"
+                    android:pathData="M4.5,0 A7.5,12 0 1,0 19.5,0 A7.5,12 0 1,0 4.5,0 Z" />
+            </group>
+        </group>
+    </group>
+</vector>

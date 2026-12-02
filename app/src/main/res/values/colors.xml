@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solo el fondo de ventana, para evitar un destello antes de que arranque Compose.
+         Coincide con `background` de DESIGN.md (claro). -->
+    <color name="window_background">#F8F7F4</color>
+    <!-- Fondo del icono adaptativo (blanco, como el SVG original). -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

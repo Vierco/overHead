@@ -18,7 +18,7 @@ La app tiene dos pantallas:
 ├── app/
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── kotlin/<paquete>/
+│   │   │   ├── kotlin/com/alvarez/overhead/
 │   │   │   │   ├── OverHeadApplication.kt     ← @HiltAndroidApp
 │   │   │   │   ├── MainActivity.kt            ← @AndroidEntryPoint, edge-to-edge, NavHost
 │   │   │   │   │
@@ -50,7 +50,7 @@ La app tiene dos pantallas:
 │   │   │   └── AndroidManifest.xml            ← INTERNET + ACCESS_COARSE_LOCATION
 │   │   │
 │   │   ├── test/                              ← Tests JVM (replican la estructura de main)
-│   │   │   ├── kotlin/<paquete>/...
+│   │   │   ├── kotlin/com/alvarez/overhead/...
 │   │   │   └── resources/fixtures/            ← Respuestas reales de las APIs
 │   │   └── androidTest/                       ← Tests de UI Compose (opcionales)
 │   └── build.gradle.kts
@@ -228,3 +228,24 @@ igual.
   (cancelación), ADR-0006 (adsb.lol) y ADR-0007 (ubicación).
 - SPEC-0001 (pantalla principal: radar y búsqueda) y SPEC-0002 (detalle).
 - AGENTS.md §2, §4 y §5.
+
+---
+
+## 7. Build y SDK
+
+| Parámetro | Valor | Por qué |
+|---|---|---|
+| Paquete / `applicationId` | `com.alvarez.overhead` | Decisión del desarrollador |
+| `minSdk` | **26** (Android 8.0) | `java.time` nativo sin *desugaring*, y cobertura de prácticamente todos los móviles activos. Ninguna dependencia exige más |
+| `compileSdk` / `targetSdk` | **37.2** / **37** (Android 17) | Las versiones estables actuales de AndroidX (core 1.19, lifecycle 2.11, navigation 2.10, Compose BOM 2026.11) exigen `compileSdk` 37, y Compose 1.13 en concreto 37.1 o superior. Se compila contra 37.2 (`minorApiLevel`); `targetSdk` sigue en 37 |
+| AGP / Gradle | 9.5.3 / 9.6.0 | AGP 9 trae Kotlin integrado: no se aplica `org.jetbrains.kotlin.android` |
+| Kotlin / KSP | 2.4.21 / 2.3.14 | Kotlin 2.4 y no 2.5: Hilt 2.60.1 solo lee metadatos de Kotlin hasta 2.4. KSP 2.3 ya no va atado a la versión de Kotlin |
+| Java | 17 | `compileOptions`; lo soporta el JDK que trae Android Studio |
+| R8 en `release` | Activado | Retrofit, OkHttp, serialization, Hilt y Coil incluyen sus reglas de consumidor |
+
+- Todas las versiones viven en `gradle/libs.versions.toml`. Ningún `build.gradle.kts` lleva versiones
+  sueltas.
+- Las URLs base y el contacto del User-Agent son campos de `BuildConfig`. Solo los lee `di/`, que es quien
+  construye los clientes.
+- Estilo: ktlint 1.8 con `ktlint_code_style = android_studio` (`.editorconfig`), con comas finales activadas también en las llamadas. Los `@Composable` están
+  exentos de la regla de nombres en minúscula.
