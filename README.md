@@ -10,6 +10,10 @@ Radar de los vuelos que pasan sobre ti, búsqueda por indicativo ICAO y detalle 
 `Android nativo` · `Kotlin` · `Jetpack Compose` · `Clean Architecture + MVVM` · `Hilt` · `Retrofit` ·
 `Coroutines/Flow` · `145 tests`
 
+| Radar y vuelos cercanos | Detalle de un vuelo |
+|---|---|
+| ![Radar sobre Madrid-Barajas con 15 vuelos en rango y la tarjeta del vuelo en cabecera](docs/assets/screenshot-radar.png) | ![Detalle del vuelo IBE09FF: foto con su autor, matrícula, squawk y telemetría ADS-B](docs/assets/screenshot-detail.png) |
+
 ---
 
 ## Índice
