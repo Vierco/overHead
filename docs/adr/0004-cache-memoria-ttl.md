@@ -40,8 +40,9 @@ Una única constante: `QUERY_CACHE_TTL = 2.minutes`.
 
 - Se cachean los resultados con éxito, **incluidas las listas vacías** («ese vuelo no está en el aire»).
   Los errores no se cachean.
-- En la búsqueda se cachea el **resultado final**, incluido el segundo intento con ceros (SPEC-0001
-  RN-13), bajo la clave del texto normalizado.
+- En la búsqueda, el segundo intento con ceros (SPEC-0001 RN-13) es una query más y se cachea con su
+  propia clave. Repetir `IBE654` encuentra en caché tanto `CALLSIGN:IBE654` (vacío) como
+  `CALLSIGN:IBE0654`: cero peticiones.
 - **Flujo** en `AircraftRepositoryImpl`: `cache.get(key)` → si es válida, se devuelve **sin llamar al
   servicio**; si no, red → `cache.put` → se devuelve. En los dos casos se actualiza el índice
   `hex → AircraftSnapshot` que usa el detalle (SPEC-0002 RN-2).

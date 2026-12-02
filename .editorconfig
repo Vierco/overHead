@@ -14,6 +14,8 @@ ktlint_code_style = android_studio
 # android_studio las prohíbe por defecto en las llamadas.
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
+# Mismo orden de imports en el IDE que en ktlint: java, javax y kotlin al final, después de kotlinx.
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
 # Los Composables de UI empiezan por mayúscula (convención de Compose).
 ktlint_function_naming_ignore_when_annotated_with = Composable
 

@@ -162,9 +162,11 @@ Comportamiento verificado contra las APIs reales el 2026-12-01:
   normalizan igual comparten entrada.
 - **RN-13 (relleno con ceros)**: si la búsqueda devuelve `ac: []` **y** el indicativo es de aerolínea con
   menos de 4 cifras (`^([A-Z]{3})([0-9]{1,3})([A-Z]{0,2})$`), se repite **una vez** con la parte numérica
-  rellenada a 4 cifras: `IBE654` → `IBE0654`, `IBE65A` → `IBE0065A`.
-  - El resultado final (el del segundo intento si lo hubo) se cachea con la clave del texto
-    **normalizado** (`CALLSIGN:IBE654`).
+  rellenada a 4 cifras: `IBE654` → `IBE0654`, `IBE65A` → `IBE0065A`. No se aplica si el resultado
+  superaría los 8 caracteres (`IBB8AQ`).
+  - El relleno es una regla de negocio y vive en el use case. Cada intento se cachea con **su propia**
+    query (`CALLSIGN:IBE654` y `CALLSIGN:IBE0654`), así que repetir la búsqueda dentro del TTL no hace
+    ninguna petición.
   - Una búsqueda vacía cuesta como mucho 2 peticiones, y la caché evita repetirlas.
 - **RN-14 (resultados)**: se aplica RN-3 (solo en vuelo), se ordena por indicativo y después por hex, y
   se descartan hex duplicados.
