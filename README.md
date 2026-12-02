@@ -1,19 +1,14 @@
-<h1 align="center">Aplicación MVP para la prueba técnica de <strong>IBERIA</strong></h1>
+# Aplicación MVP para la prueba técnica de **IBERIA**
 
-<p align="center">
-  <img src="docs/assets/overhead-logo.svg" alt="Logo de overHead: un pin de ubicación con un avión" width="180" />
-</p>
+![Logo de overHead: un pin de ubicación con un avión](docs/assets/overhead-logo.svg)
 
-<h2 align="center">overHead</h2>
+## overHead
 
-<p align="center">
-  <b>Identifica en tiempo real los vuelos que cruzan el cielo sobre tu posición.</b><br/>
-  Radar de los vuelos que pasan sobre ti, búsqueda por indicativo ICAO y detalle de cada vuelo.
-</p>
+**Identifica en tiempo real los vuelos que cruzan el cielo sobre tu posición.**\
+Radar de los vuelos que pasan sobre ti, búsqueda por indicativo ICAO y detalle de cada vuelo.
 
-<p align="center">
-  Android nativo · Kotlin · Jetpack Compose · Clean Architecture + MVVM · Hilt · Retrofit · Coroutines/Flow · 145 tests
-</p>
+`Android nativo` · `Kotlin` · `Jetpack Compose` · `Clean Architecture + MVVM` · `Hilt` · `Retrofit` ·
+`Coroutines/Flow` · `145 tests`
 
 ---
 
