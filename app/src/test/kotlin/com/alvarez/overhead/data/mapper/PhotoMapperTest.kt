@@ -57,4 +57,20 @@ class PhotoMapperTest {
         // Then
         assertEquals("planespotters.net", dto.toAircraftPhoto()?.photographer)
     }
+
+    @Test
+    fun `given a link outside planespotters or without https when mapping then the home page is used instead`() {
+        listOf(
+            "http://www.planespotters.net/photo/1",
+            "https://planespotters.net.evil.example/photo/1",
+            "javascript:alert(1)",
+            "no es una url",
+        ).forEach { link ->
+            val dto = PhotosResponseDto(
+                photos = listOf(PhotoDto(thumbnail = ThumbnailDto("https://t.plnspttrs.net/x_t.jpg"), link = link)),
+            )
+
+            assertEquals("https://www.planespotters.net", dto.toAircraftPhoto()?.pageUrl, link)
+        }
+    }
 }

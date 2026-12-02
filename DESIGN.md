@@ -131,6 +131,9 @@ radius:
   - Ejes N–S y E–O discontinuos.
   - El usuario en el centro.
   - Etiquetas `N 000°`, `S 180°`, `W` y `E` en `monoLabel` `onSurfaceVariant`.
+- **Símbolo de radar de control aéreo (decisión del desarrollador, no sustituir por un icono de avión):** cada
+  avión es una posición (punto), un vector de rumbo (línea) y una etiqueta de datos (`IBE3412 FL340`), como en
+  las pantallas ATC. Se eligió frente a un icono de avión por ser más profesional.
 - **Aviones**, situados por `dir` (ángulo) y `dst / 50 km` (distancia):
   - El más cercano: punto `primary` con halo `primary` al 20 %, un vector de rumbo y la etiqueta
     `IBE3412 FL340`.

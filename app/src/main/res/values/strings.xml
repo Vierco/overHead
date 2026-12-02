@@ -94,7 +94,47 @@
     <!-- Atribución -->
     <string name="attribution_adsblol">Datos: adsb.lol (ODbL)</string>
 
-    <!-- Detalle (provisional hasta la segunda entrega de la Fase 4) -->
+    <!-- Detalle -->
     <string name="detail_back">Volver</string>
-    <string name="detail_placeholder">Detalle de %1$s</string>
+    <string name="detail_label">DETALLE DE VUELO</string>
+    <string name="detail_loading">Cargando el vuelo…</string>
+    <string name="detail_not_found">Este avión ya no está emitiendo</string>
+    <string name="detail_photo_by">Foto: %1$s</string>
+    <string name="detail_photo_a11y">Foto del avión %1$s</string>
+    <string name="detail_photo_open">Abrir la foto en planespotters.net</string>
+    <string name="detail_no_photo">Sin foto</string>
+    <string name="detail_route_unavailable">Ruta no disponible</string>
+    <string name="detail_route_names">%1$s a %2$s</string>
+    <string name="detail_route_estimated">RUTA ESTIMADA</string>
+    <string name="detail_callsign">INDICATIVO</string>
+    <string name="detail_registration">MATRÍCULA</string>
+    <string name="detail_squawk">SQUAWK</string>
+    <string name="detail_telemetry_title">TELEMETRÍA ADS-B</string>
+    <string name="detail_frequency">1090 MHz</string>
+    <string name="detail_altitude">ALTITUD</string>
+    <string name="detail_on_ground">En tierra</string>
+    <string name="detail_ground_speed">VELOCIDAD RESPECTO AL SUELO</string>
+    <string name="detail_speed_value">%1$s kt (%2$s km/h)</string>
+    <string name="detail_tas">TAS %1$s kt</string>
+    <string name="detail_mach">Mach %1$s</string>
+    <string name="detail_wind">Viento %1$s° / %2$s kt</string>
+    <string name="detail_distance">DISTANCIA A TI</string>
+    <string name="detail_distance_hint">Distancia horizontal desde tu posición</string>
+    <string name="detail_heading">RUMBO</string>
+    <string name="detail_heading_value">%1$s° (%2$s)</string>
+    <string name="detail_heading_magnetic">Rumbo magnético</string>
+    <string name="detail_heading_track">Derrota respecto al suelo</string>
+    <string name="detail_identification">IDENTIFICACIÓN</string>
+    <string name="detail_identification_hint">%1$s · hex %2$s</string>
+    <string name="phase_name_climb">Ascenso</string>
+    <string name="phase_name_descent">Descenso</string>
+    <string name="phase_name_level">Crucero</string>
+    <string name="cardinal_n">Norte</string>
+    <string name="cardinal_ne">Noreste</string>
+    <string name="cardinal_e">Este</string>
+    <string name="cardinal_se">Sureste</string>
+    <string name="cardinal_s">Sur</string>
+    <string name="cardinal_sw">Suroeste</string>
+    <string name="cardinal_w">Oeste</string>
+    <string name="cardinal_nw">Noroeste</string>
 </resources>

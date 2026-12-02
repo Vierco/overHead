@@ -6,8 +6,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.alvarez.overhead.presentation.detail.DetailPlaceholderScreen
+import com.alvarez.overhead.presentation.detail.DetailScreen
 import com.alvarez.overhead.presentation.main.MainScreen
 
 /** Grafo de navegación: pantalla principal y detalle. */
@@ -25,8 +24,13 @@ fun OverHeadNavHost(modifier: Modifier = Modifier) {
                 },
             )
         }
+        // El DetailViewModel lee el hex de su SavedStateHandle: la ruta no lleva nada más (AGENTS.md §5).
         composable<DetailRoute> { entry ->
-            DetailPlaceholderScreen(hex = entry.toRoute<DetailRoute>().hex, onBack = { navController.popBackStack() })
+            DetailScreen(
+                onBack = {
+                    if (entry.lifecycle.currentState == Lifecycle.State.RESUMED) navController.popBackStack()
+                },
+            )
         }
     }
 }

@@ -10,6 +10,7 @@ import com.alvarez.overhead.R
 import com.alvarez.overhead.domain.error.DataError
 import com.alvarez.overhead.domain.error.LocationError
 import com.alvarez.overhead.domain.error.NearbyError
+import com.alvarez.overhead.domain.model.CardinalDirection
 import com.alvarez.overhead.domain.model.FlightPhase
 import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.model.flightLevel
@@ -33,6 +34,9 @@ fun formatThousands(value: Int): String = NumberFormat.getIntegerInstance(spanis
 
 /** 4.643 → «4,6». */
 fun formatOneDecimal(value: Double): String = String.format(spanish, "%.1f", value)
+
+/** 0.776 → «0,78» (número de Mach). */
+fun formatTwoDecimals(value: Double): String = String.format(spanish, "%.2f", value)
 
 fun formatTime(time: LocalTime): String = time.format(timeFormatter)
 
@@ -109,4 +113,25 @@ fun InvalidReason.messageRes(): Int = when (this) {
     InvalidReason.TOO_SHORT -> R.string.search_invalid_too_short
     InvalidReason.INVALID_CHARACTERS -> R.string.search_invalid_characters
     InvalidReason.TOO_LONG -> R.string.search_invalid_too_long
+}
+
+/** Nombre de la fase («Ascenso»), o `null` si se desconoce. */
+@StringRes
+fun FlightPhase.nameRes(): Int? = when (this) {
+    FlightPhase.CLIMB -> R.string.phase_name_climb
+    FlightPhase.DESCENT -> R.string.phase_name_descent
+    FlightPhase.LEVEL -> R.string.phase_name_level
+    FlightPhase.UNKNOWN -> null
+}
+
+@StringRes
+fun CardinalDirection.nameRes(): Int = when (this) {
+    CardinalDirection.N -> R.string.cardinal_n
+    CardinalDirection.NE -> R.string.cardinal_ne
+    CardinalDirection.E -> R.string.cardinal_e
+    CardinalDirection.SE -> R.string.cardinal_se
+    CardinalDirection.S -> R.string.cardinal_s
+    CardinalDirection.SW -> R.string.cardinal_sw
+    CardinalDirection.W -> R.string.cardinal_w
+    CardinalDirection.NW -> R.string.cardinal_nw
 }
