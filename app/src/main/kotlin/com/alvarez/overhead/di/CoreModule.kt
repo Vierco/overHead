@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import java.time.Clock
 import javax.inject.Singleton
 import kotlin.time.TimeSource
 
@@ -20,6 +21,11 @@ object CoreModule {
         override val main: CoroutineDispatcher = Dispatchers.Main
         override val io: CoroutineDispatcher = Dispatchers.IO
     }
+
+    /** Hora local para «Actualizado hh:mm». Inyectada para poder fijarla en los tests. */
+    @Provides
+    @Singleton
+    fun provideClock(): Clock = Clock.systemDefaultZone()
 
     /** Monotónico: la caducidad de la caché no depende de la hora del sistema (ADR-0004). */
     @Provides

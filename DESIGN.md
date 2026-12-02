@@ -21,7 +21,7 @@ Stitch» y en el apartado No objetivos de las specs.
 
 ## Color
 
-### Claro: valores exactos de Stitch
+### Valores exactos de Stitch (tema claro, el único)
 
 ```yaml
 primary: "#D7192D"              # rojo: logo «HEAD», vuelo destacado, flecha de ruta, botón principal
@@ -45,33 +45,8 @@ info: "#2563EB"                 # texto de Crucero (nivel)
 descent: "#B45309"              # texto de Descenso. PROPUESTO: Stitch no lo define
 ```
 
-### Oscuro: propuesta derivada (Stitch no define modo oscuro)
-
-Fondos oscuros cálidos (nunca negro puro), el rojo aclarado para que se lea como texto y el texto sobre
-el rojo pasa a ser oscuro, siguiendo el criterio de Material 3. Se verifica en la app y se ajusta si
-hace falta.
-
-```yaml
-primary: "#FF5964"
-onPrimary: "#2A0006"
-primaryContainer: "#5C0F17"
-onPrimaryContainer: "#FFD9DC"
-background: "#121316"
-surface: "#1B1D21"
-surfaceVariant: "#26292E"
-onSurface: "#ECEDEF"
-onSurfaceVariant: "#A4A8B1"
-outlineVariant: "#34373D"
-outline: "#4A4E55"
-error: "#F2B8B5"
-success: "#34D399"
-successContainer: "#0F3B24"
-onSuccessContainer: "#86EFAC"
-info: "#7AA7FF"
-descent: "#F5A524"
-```
-
-- El modo oscuro sigue al sistema. **Sin color dinámico** (Material You): la identidad es fija.
+- **Solo tema claro**, decisión del desarrollador: la app se ve con esta paleta aunque el móvil esté en modo
+  oscuro. **Sin color dinámico** (Material You): la identidad es fija.
 - El contraste es **WCAG AA**: 4,5:1 para texto normal y 3:1 para texto grande e iconos. Por eso
   `success` y `outline` no se usan nunca para texto. En Stitch, «+1,200 fpm» iba en `#10B981` y las letras
   `W`/`E` del radar, en `#D2D6DC`: los dos se corrigen.

@@ -151,11 +151,11 @@ app/src/main/kotlin/<paquete>/
 
 El `DESIGN.md` de overHead es **mínimo** y parte de las maquetas de Stitch (orientativas):
 
-- Material 3 con una paleta corta (claro y oscuro).
+- Material 3 con una paleta corta. **Solo tema claro** (sin modo oscuro).
 - Tokens básicos: color, tipografía, spacing y radius.
 - Componentes base: fila de resultado, tarjeta de detalle, estados de pantalla.
 - Estados: idle, loading, empty, error, success, sin conexión.
-- Reglas mobile: insets / edge-to-edge, tamaños táctiles mínimos, rotación, dark mode, accesibilidad.
+- Reglas mobile: insets / edge-to-edge, tamaños táctiles mínimos, rotación, accesibilidad.
 
 Si falta un token, proponerlo; no inventar valores permanentes.
 

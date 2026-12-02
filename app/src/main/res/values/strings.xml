@@ -1,4 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">overHead</string>
+
+    <!-- Cabecera -->
+    <string name="logo_over">over</string>
+    <string name="logo_head">HEAD</string>
+    <string name="header_updated">ACTUALIZADO %1$s</string>
+    <string name="header_range">RANGO %1$d KM</string>
+    <string name="action_refresh">Refrescar</string>
+
+    <!-- Radar -->
+    <string name="radar_north">N 000°</string>
+    <string name="radar_south">S 180°</string>
+    <string name="radar_east">E</string>
+    <string name="radar_west">W</string>
+    <string name="radar_range_badge">● RANGO: %1$d KM</string>
+    <string name="radar_azimuth_badge">AZM: %1$s°</string>
+    <string name="radar_label">%1$s FL%2$s</string>
+    <string name="radar_a11y_empty">Radar: ningún avión en %1$d kilómetros</string>
+    <plurals name="radar_a11y">
+        <item quantity="one">Radar: %1$d avión en %2$d kilómetros. El más cercano, %3$s a %4$s kilómetros</item>
+        <item quantity="other">Radar: %1$d aviones en %2$d kilómetros. El más cercano, %3$s a %4$s kilómetros</item>
+    </plurals>
+    <string name="back_to_radar">Volver al radar</string>
+
+    <!-- Búsqueda -->
+    <string name="search_label">BÚSQUEDA POR ICAO</string>
+    <string name="search_placeholder">Indicativo, p. ej. IBE3412</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_invalid_too_short">Escribe al menos 2 caracteres</string>
+    <string name="search_invalid_characters">Solo letras y números, sin guiones</string>
+    <string name="search_invalid_too_long">Un indicativo tiene como mucho 8 caracteres</string>
+    <string name="search_empty_title">%1$s no está en el aire ahora mismo</string>
+    <string name="search_empty_hint">Usa el indicativo ICAO (IBE, no IB)</string>
+
+    <!-- Sección de vuelos -->
+    <string name="section_overhead">VUELOS OVERHEAD</string>
+    <string name="section_results">RESULTADOS</string>
+    <plurals name="section_in_range">
+        <item quantity="one">%1$d EN RANGO</item>
+        <item quantity="other">%1$d EN RANGO</item>
+    </plurals>
+    <plurals name="section_flights">
+        <item quantity="one">%1$d VUELO</item>
+        <item quantity="other">%1$d VUELOS</item>
+    </plurals>
+    <string name="section_updated">ACTUALIZADO</string>
+
+    <!-- Tarjeta -->
+    <string name="card_header">EN CABECERA</string>
+    <string name="card_altitude">ALTITUD</string>
+    <string name="card_speed">VELOCIDAD</string>
+    <string name="card_distance">DISTANCIA</string>
+    <string name="card_phase">FASE</string>
+    <string name="card_route_loading">··· → ···</string>
+    <string name="value_unknown">—</string>
+    <string name="unit_feet">%1$s ft</string>
+    <string name="unit_knots">%1$s kt</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_flight_level">FL%1$s</string>
+    <string name="phase_climb">↑ +%1$s fpm</string>
+    <string name="phase_descent">↓ −%1$s fpm</string>
+    <string name="phase_level">→ Crucero</string>
+    <string name="card_a11y_click">Ver detalle</string>
+    <string name="card_a11y_route">de %1$s a %2$s</string>
+    <string name="card_a11y_altitude">%1$s pies</string>
+    <string name="card_a11y_speed">%1$s nudos</string>
+    <string name="card_a11y_distance">a %1$s kilómetros</string>
+    <string name="card_a11y_climb">en ascenso</string>
+    <string name="card_a11y_descent">en descenso</string>
+    <string name="card_a11y_level">en crucero</string>
+    <string name="card_a11y_header">el más cercano</string>
+
+    <!-- Estados -->
+    <string name="state_permission_title">Para ver qué aviones vuelan encima de ti, overHead necesita tu ubicación aproximada</string>
+    <string name="state_permission_action">Permitir ubicación</string>
+    <string name="state_permission_denied_title">Has denegado la ubicación. Puedes activarla en los ajustes de la app</string>
+    <string name="state_permission_denied_action">Abrir ajustes</string>
+    <string name="state_loading">Buscando aviones encima de ti…</string>
+    <string name="state_empty">Ningún avión en vuelo sobre ti ahora mismo</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Errores -->
+    <string name="error_location_disabled">Activa la ubicación para ver los aviones cercanos</string>
+    <string name="error_location_unavailable">No se pudo obtener tu ubicación</string>
+    <string name="error_no_connection">Sin conexión. Revisa tu red</string>
+    <string name="error_timeout">El servicio está tardando demasiado</string>
+    <string name="error_rate_limited">Demasiadas consultas seguidas. Espera un momento</string>
+    <string name="error_server">El servicio no responde ahora mismo</string>
+    <string name="error_invalid_response">Respuesta inesperada del servicio</string>
+
+    <!-- Atribución -->
+    <string name="attribution_adsblol">Datos: adsb.lol (ODbL)</string>
+
+    <!-- Detalle (provisional hasta la segunda entrega de la Fase 4) -->
+    <string name="detail_back">Volver</string>
+    <string name="detail_placeholder">Detalle de %1$s</string>
 </resources>

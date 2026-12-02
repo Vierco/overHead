@@ -199,10 +199,9 @@ Comportamiento verificado contra las APIs reales el 2026-12-01:
 ```kotlin
 data class MainUiState(
     val query: String = "",                    // texto tal como lo escribe el usuario
-    val mode: MainMode = MainMode.RADAR,       // SEARCH si query normalizada no está vacía
-    val radar: RadarState = RadarState.PermissionRequired,
+    val mode: MainMode = MainMode.RADAR,       // SEARCH en cuanto la query normalizada no está vacía
+    val radar: RadarState = RadarState.Loading,
     val search: SearchState = SearchState.Idle,
-    val inputProblem: InvalidReason? = null,   // ayuda bajo la caja (RN-11)
 )
 
 enum class MainMode { RADAR, SEARCH }
@@ -210,8 +209,7 @@ enum class MainMode { RADAR, SEARCH }
 sealed interface RadarState {
     data object PermissionRequired : RadarState
     data object PermissionDenied : RadarState                            // denegado para siempre → abrir Ajustes
-    data object Locating : RadarState
-    data object Loading : RadarState
+    data object Loading : RadarState                                     // localizando y consultando: una sola llamada
     data object Empty : RadarState
     data class Error(val error: NearbyError) : RadarState
     data class Success(
@@ -223,6 +221,7 @@ sealed interface RadarState {
 
 sealed interface SearchState {
     data object Idle : SearchState
+    data class Invalid(val reason: InvalidReason) : SearchState         // ayuda bajo la caja (RN-11), sin red
     data object Loading : SearchState
     data class Empty(val callsign: String) : SearchState                // «IBE3412 no está en el aire ahora mismo»
     data class Error(val error: DataError) : SearchState
@@ -230,10 +229,13 @@ sealed interface SearchState {
 }
 ```
 
+*«Localizando» y «Cargando» se muestran como un único estado (`Loading`, «Buscando aviones encima de
+ti…») porque `GetNearbyAircraftUseCase` obtiene la ubicación y consulta la zona en la misma llamada.*
+
 | Modo | Estado | UI |
 |---|---|---|
 | Radar | Permiso necesario / denegado | Explicación + «Permitir ubicación» o «Abrir ajustes» (la caja sigue usable) |
-| Radar | Localizando / Cargando | Radar con barrido + texto |
+| Radar | Cargando (incluye localizar) | Radar con barrido + «Buscando aviones encima de ti…» |
 | Radar | Vacío | «Ningún avión en vuelo sobre ti ahora mismo» + Refrescar |
 | Radar | Error | Mensaje + Reintentar |
 | Radar | Éxito | Radar con aviones + tarjetas |

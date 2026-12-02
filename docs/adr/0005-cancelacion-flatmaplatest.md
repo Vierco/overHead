@@ -23,13 +23,13 @@ independientes**: buscar no cancela el radar ni al revés.
 ```kotlin
 // ── Búsqueda ───────────────────────────────────────────────────────────────
 private val queryText = MutableStateFlow("")                               // lo que se escribe
-private val submits = MutableSharedFlow<String>(extraBufferCapacity = 1)   // IME «Search»
+private val submissions = MutableStateFlow<Submission?>(null)            // IME «Search» (con contador)
 private val searchRetries = MutableStateFlow(0)                            // «Reintentar»
 
 private val searchState: Flow<SearchState> =
     merge(
         queryText.debounce { if (it.isBlank()) 0L else 300L },  // vaciar o «Volver al radar» es inmediato
-        submits,                                                // el IME no espera al debounce
+        submissions.filterNotNull().map { it.text },           // el IME no espera al debounce
     )
         .map(CallsignQuery::parse)                                // normaliza y valida (domain)
         .distinctUntilChanged()                                   // misma query normalizada → nada
@@ -37,19 +37,26 @@ private val searchState: Flow<SearchState> =
         .flatMapLatest { query -> searchFlow(query) }             // ← cancela la búsqueda anterior
 
 // ── Radar ──────────────────────────────────────────────────────────────────
-private val refreshRequests = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = DROP_OLDEST)
+private val refreshRequests = MutableStateFlow(0)                         // contador de refrescos
 
 private val radarState: Flow<RadarState> =
     refreshRequests
+        .filter { it > 0 }
         .flatMapLatest { refreshFlow() }                          // ← cancela el refresco anterior
         .scan(RadarState.Loading, ::reduceRadar)                  // mantiene la lista durante el refresco
 
 val uiState: StateFlow<MainUiState> =
     combine(queryText, searchState, radarState, ::toUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState())
 ```
 
-*(Esquema orientativo: la forma exacta se ajusta en la fase de presentación y la cubren los tests.)*
+*(Esquema simplificado de `MainViewModel`; los tests de `MainViewModelTest` cubren el comportamiento.)*
+
+- **Contadores en `StateFlow`, no `SharedFlow`:** un envío o un refresco que llegue antes de que el colector
+  esté suscrito no se pierde, y el contador hace que dos pulsaciones con el mismo texto sean eventos distintos.
+- **`SharingStarted.Eagerly`:** los flujos viven lo mismo que el ViewModel. Mientras el detalle está abierto, el
+  ViewModel de la pantalla principal sigue vivo, así que al volver se conservan la lista y la búsqueda sin
+  repetir consultas. Con `WhileSubscribed` se reiniciarían y perderían el estado.
 
 **Por qué una búsqueda (o un refresco) vieja no puede emitir.** Cuando llega un elemento nuevo,
 `flatMapLatest` **cancela la corrutina del flujo interior anterior** antes de suscribirse al nuevo:
