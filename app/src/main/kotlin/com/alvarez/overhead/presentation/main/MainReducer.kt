@@ -6,6 +6,7 @@ import com.alvarez.overhead.domain.model.Aircraft
 import com.alvarez.overhead.domain.model.Airport
 import com.alvarez.overhead.domain.model.Altitude
 import com.alvarez.overhead.domain.model.NearbyAircraft
+import com.alvarez.overhead.domain.model.NearbyFlights
 import com.alvarez.overhead.domain.model.Route
 import com.alvarez.overhead.domain.query.Callsigns
 import com.alvarez.overhead.domain.query.InvalidReason
@@ -16,7 +17,7 @@ import kotlin.math.roundToInt
 internal sealed interface RadarUpdate {
     data object Started : RadarUpdate
 
-    data class Loaded(val flights: List<NearbyAircraft>, val at: LocalTime) : RadarUpdate
+    data class Loaded(val result: NearbyFlights, val at: LocalTime) : RadarUpdate
 
     data class Failed(val error: NearbyError) : RadarUpdate
 
@@ -42,11 +43,12 @@ internal sealed interface SearchUpdate {
 internal fun RadarState.reduce(update: RadarUpdate): RadarState = when (update) {
     RadarUpdate.Started -> if (this is RadarState.Success) copy(isRefreshing = true) else RadarState.Loading
 
-    is RadarUpdate.Loaded -> if (update.flights.isEmpty()) {
-        RadarState.Empty
+    is RadarUpdate.Loaded -> if (update.result.flights.isEmpty()) {
+        RadarState.Empty(center = update.result.area.center)
     } else {
         RadarState.Success(
-            flights = update.flights.mapIndexed { index, flight -> flight.toCard(isHeader = index == 0) },
+            flights = update.result.flights.mapIndexed { index, flight -> flight.toCard(isHeader = index == 0) },
+            center = update.result.area.center,
             isRefreshing = false,
             updatedAt = update.at,
         )

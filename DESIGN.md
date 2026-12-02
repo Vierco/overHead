@@ -117,7 +117,9 @@ radius:
 
 - Logo «overHEAD» y, a su lado, una píldora **«ACTUALIZADO 16:32»** (`surfaceVariant`). Sustituye a
   «RADAR EN VIVO», que sería falso sin tiempo real.
-- Debajo, en `monoLabel`: `RANGO 50 KM`.
+- Debajo, en `monoLabel`: el **centro de la zona consultada** y el rango, `42.81, -1.68 · RANGO 50 KM`. Son
+  las coordenadas ya redondeadas que se envían a la API (con punto decimal para no confundirlas con el
+  separador). Antes de la primera consulta solo se ve `RANGO 50 KM`.
 - A la derecha, un botón circular de 48 dp con el icono de **refrescar**. Sustituye al de filtros.
 
 ### `RadarScope`
@@ -182,7 +184,8 @@ radius:
   - Línea 1: `MAD → BIO` (`titleMedium` Black, con la flecha en `primary`), o el indicativo si no hay
     ruta. A la derecha, el distintivo del indicativo.
   - Línea 2: `IBE · EC-NIF` (código de aerolínea · matrícula) en `bodySmall` `onSurfaceVariant`.
-  - Fila de datos: ALTITUD, VELOCIDAD, DISTANCIA (en `primary` si es el destacado) y FASE, con color
+  - Fila de datos (`FlowRow`, ancho según contenido; si no cabe, pasa a la línea siguiente sin partir
+    palabras): ALT., VEL., DIST. (en `primary` si es el destacado) y FASE, con color
     semántico, flecha y texto («↑ +1.200 fpm», «→ Crucero», «↓ −800 fpm»). En modo búsqueda no hay
     DISTANCIA.
 - Semántica: un único elemento con descripción completa y rol de botón.

@@ -1,6 +1,7 @@
 package com.alvarez.overhead.presentation.main
 
 import com.alvarez.overhead.domain.model.FlightPhase
+import com.alvarez.overhead.domain.model.GeoPoint
 import java.time.LocalTime
 
 /** Datos de ejemplo para las `@Preview`, basados en vuelos reales de las fixtures. */
@@ -59,6 +60,11 @@ internal object PreviewData {
     val searchFlight = radarFlights[1].copy(distanceKm = null, bearingDeg = null, route = RouteUi.Unknown)
 
     val radarSuccess = MainUiState(
-        radar = RadarState.Success(flights = radarFlights, isRefreshing = false, updatedAt = LocalTime.of(16, 32)),
+        radar = RadarState.Success(
+            flights = radarFlights,
+            center = GeoPoint(lat = 40.47, lon = -3.56),
+            isRefreshing = false,
+            updatedAt = LocalTime.of(16, 32),
+        ),
     )
 }

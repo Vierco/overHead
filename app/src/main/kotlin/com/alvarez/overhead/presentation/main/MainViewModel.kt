@@ -150,7 +150,7 @@ class MainViewModel @Inject constructor(
 
             is Result.Success -> {
                 send(RadarUpdate.Loaded(result.value, LocalTime.now(clock)))
-                loadRoutes(result.value.mapNotNull { it.aircraft.callsign }) { callsign, route ->
+                loadRoutes(result.value.flights.mapNotNull { it.aircraft.callsign }) { callsign, route ->
                     send(RadarUpdate.RouteResolved(callsign, route))
                 }
             }

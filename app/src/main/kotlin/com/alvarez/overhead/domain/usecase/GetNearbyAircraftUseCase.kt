@@ -6,6 +6,7 @@ import com.alvarez.overhead.core.mapError
 import com.alvarez.overhead.domain.error.NearbyError
 import com.alvarez.overhead.domain.model.NearbyAircraft
 import com.alvarez.overhead.domain.model.NearbyArea
+import com.alvarez.overhead.domain.model.NearbyFlights
 import com.alvarez.overhead.domain.repository.AircraftRepository
 import com.alvarez.overhead.domain.repository.LocationRepository
 import javax.inject.Inject
@@ -17,19 +18,20 @@ import javax.inject.Inject
  * 2. La convierte en la zona redondeada, que es la query y la clave de caché (RN-1).
  * 3. Se queda con los aviones en vuelo dentro del radio (RN-2 y RN-3), sin duplicados y ordenados por
  *    distancia (RN-9).
+ * 4. Devuelve también la zona consultada, cuyo centro muestra la cabecera.
  */
 class GetNearbyAircraftUseCase @Inject constructor(
     private val locationRepository: LocationRepository,
     private val aircraftRepository: AircraftRepository,
 ) {
-    suspend operator fun invoke(): Result<List<NearbyAircraft>, NearbyError> {
+    suspend operator fun invoke(): Result<NearbyFlights, NearbyError> {
         val location = when (val result = locationRepository.currentLocation()) {
             is Result.Success -> result.value
             is Result.Failure -> return Result.Failure(NearbyError.Location(result.error))
         }
         val area = NearbyArea.around(location)
         return aircraftRepository.nearby(area)
-            .map { flights -> flights.inRadarOf(area) }
+            .map { flights -> NearbyFlights(area = area, flights = flights.inRadarOf(area)) }
             .mapError { error -> NearbyError.Data(error) }
     }
 

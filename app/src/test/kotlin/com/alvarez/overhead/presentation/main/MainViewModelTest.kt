@@ -8,6 +8,10 @@ import com.alvarez.overhead.domain.error.DataError
 import com.alvarez.overhead.domain.error.LocationError
 import com.alvarez.overhead.domain.error.NearbyError
 import com.alvarez.overhead.domain.model.Airport
+import com.alvarez.overhead.domain.model.GeoPoint
+import com.alvarez.overhead.domain.model.NearbyAircraft
+import com.alvarez.overhead.domain.model.NearbyArea
+import com.alvarez.overhead.domain.model.NearbyFlights
 import com.alvarez.overhead.domain.model.Route
 import com.alvarez.overhead.domain.nearby
 import com.alvarez.overhead.domain.query.InvalidReason
@@ -70,7 +74,7 @@ class MainViewModelTest {
     @Test
     fun `given the permission is granted when checked then the radar shows the nearby flights`() = runTest {
         // Given
-        coEvery { getNearbyAircraft() } returns Result.Success(listOf(nearby("aaaaaa", 5.0), nearby("bbbbbb", 10.0)))
+        coEvery { getNearbyAircraft() } returns nearbyResult(nearby("aaaaaa", 5.0), nearby("bbbbbb", 10.0))
         val viewModel = viewModel()
 
         // When
@@ -82,6 +86,7 @@ class MainViewModelTest {
         assertEquals(listOf("aaaaaa", "bbbbbb"), radar.flights.map { it.hex })
         assertTrue(radar.flights.first().isHeader)
         assertEquals(LocalTime.of(15, 32), radar.updatedAt)
+        assertEquals(GeoPoint(lat = 40.47, lon = -3.56), radar.center)
     }
 
     @Test
@@ -102,7 +107,7 @@ class MainViewModelTest {
     @Test
     fun `given a permanent denial when checked again then it stays denied until granted`() = runTest {
         // Given
-        coEvery { getNearbyAircraft() } returns Result.Success(emptyList())
+        coEvery { getNearbyAircraft() } returns nearbyResult()
         val viewModel = viewModel()
         viewModel.onPermissionResult(granted = false, permanentlyDenied = true)
 
@@ -115,7 +120,7 @@ class MainViewModelTest {
 
         // Then
         assertEquals(RadarState.PermissionDenied, whileDenied)
-        assertEquals(RadarState.Empty, viewModel.uiState.value.radar)
+        assertIs<RadarState.Empty>(viewModel.uiState.value.radar)
         coVerify(exactly = 1) { getNearbyAircraft() }
     }
 
@@ -141,10 +146,10 @@ class MainViewModelTest {
             calls++
             if (calls == 1) {
                 delay(2_000)
-                Result.Success(listOf(nearby("aaaaaa")))
+                nearbyResult(nearby("aaaaaa"))
             } else {
                 delay(100)
-                Result.Success(listOf(nearby("bbbbbb")))
+                nearbyResult(nearby("bbbbbb"))
             }
         }
         val viewModel = viewModel()
@@ -169,7 +174,7 @@ class MainViewModelTest {
         coEvery { getNearbyAircraft() } coAnswers {
             calls++
             if (calls > 1) delay(1_000)
-            Result.Success(listOf(nearby("aaaaaa")))
+            nearbyResult(nearby("aaaaaa"))
         }
         val viewModel = viewModel()
         viewModel.onPermissionChecked(granted = true)
@@ -194,7 +199,7 @@ class MainViewModelTest {
             origin = Airport(icao = "LEMD", iata = "MAD", name = null, city = null),
             destination = Airport(icao = "LEBB", iata = "BIO", name = null, city = null),
         )
-        coEvery { getNearbyAircraft() } returns Result.Success(listOf(nearby("aaaaaa")))
+        coEvery { getNearbyAircraft() } returns nearbyResult(nearby("aaaaaa"))
         coEvery { getRoute("IBE0654") } returns Result.Success(route)
         val viewModel = viewModel()
 
@@ -393,7 +398,7 @@ class MainViewModelTest {
         // Given
         coEvery { getNearbyAircraft() } coAnswers {
             delay(2_000)
-            Result.Success(listOf(nearby("aaaaaa")))
+            nearbyResult(nearby("aaaaaa"))
         }
         coEvery { searchFlight(any()) } returns Result.Success(listOf(aircraft(hex = "bbbbbb")))
         val viewModel = viewModel()
@@ -411,6 +416,11 @@ class MainViewModelTest {
     }
 
     // --- Utilidades ---
+
+    private val area = NearbyArea.around(GeoPoint(lat = 40.4719, lon = -3.5626))
+
+    private fun nearbyResult(vararg flights: NearbyAircraft): Result<NearbyFlights, NearbyError> =
+        Result.Success(NearbyFlights(area = area, flights = flights.toList()))
 
     /** Registra todos los estados que llegan a la UI, para comprobar que uno concreto nunca aparece. */
     private fun TestScope.recordRadarHexes(viewModel: MainViewModel): List<List<String>> {

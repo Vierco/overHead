@@ -61,7 +61,7 @@ Comportamiento verificado contra las APIs reales el 2026-12-01:
 ### Estructura y modos
 
 - **RF-1**: La pantalla tiene, de arriba abajo:
-  1. Cabecera: logo, radio y botón de refresco.
+  1. Cabecera: logo, centro de la zona consultada (redondeado, RN-1) con el radio, y botón de refresco.
   2. **Radar**.
   3. Etiqueta **«Búsqueda por ICAO»** y debajo la **caja de búsqueda**.
   4. Lista de **tarjetas**.

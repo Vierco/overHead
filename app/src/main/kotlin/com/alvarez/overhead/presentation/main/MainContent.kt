@@ -46,12 +46,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.alvarez.overhead.R
 import com.alvarez.overhead.domain.error.DataError
+import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.model.NearbyArea
 import com.alvarez.overhead.presentation.components.CallsignSearchField
 import com.alvarez.overhead.presentation.components.FlightCard
 import com.alvarez.overhead.presentation.components.Pill
 import com.alvarez.overhead.presentation.components.RadarScope
 import com.alvarez.overhead.presentation.components.StatusMessage
+import com.alvarez.overhead.presentation.components.formatCoordinates
 import com.alvarez.overhead.presentation.components.formatTime
 import com.alvarez.overhead.presentation.components.messageRes
 import com.alvarez.overhead.presentation.theme.MonoText
@@ -94,6 +96,7 @@ fun MainContent(
         topBar = {
             MainHeader(
                 updatedAt = radarSuccess?.updatedAt?.let { formatTime(it) },
+                center = state.radar.center()?.let { formatCoordinates(it) },
                 refreshEnabled = radarMode && state.radar.canRefresh(),
                 onRefresh = onRefresh,
             )
@@ -169,6 +172,13 @@ fun MainContent(
     }
 }
 
+/** Centro de la última zona consultada, para la cabecera. */
+private fun RadarState.center(): GeoPoint? = when (this) {
+    is RadarState.Success -> center
+    is RadarState.Empty -> center
+    else -> null
+}
+
 private fun RadarState.canRefresh(): Boolean =
     this !is RadarState.PermissionRequired && this !is RadarState.PermissionDenied
 
@@ -215,7 +225,7 @@ private fun LazyListScope.radarItems(
             StatusMessage(message = stringResource(R.string.state_loading), showProgress = true)
         }
 
-        RadarState.Empty -> item(key = "state") {
+        is RadarState.Empty -> item(key = "state") {
             StatusMessage(
                 message = stringResource(R.string.state_empty),
                 icon = R.drawable.ic_radar,
@@ -273,7 +283,7 @@ private fun LazyListScope.searchItems(search: SearchState, onRetrySearch: () -> 
 }
 
 @Composable
-private fun MainHeader(updatedAt: String?, refreshEnabled: Boolean, onRefresh: () -> Unit) {
+private fun MainHeader(updatedAt: String?, center: String?, refreshEnabled: Boolean, onRefresh: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -290,7 +300,8 @@ private fun MainHeader(updatedAt: String?, refreshEnabled: Boolean, onRefresh: (
                 updatedAt?.let { Pill(stringResource(R.string.header_updated, it)) }
             }
             Text(
-                text = stringResource(R.string.header_range, RADIUS_KM),
+                text = center?.let { stringResource(R.string.header_position_range, it, RADIUS_KM) }
+                    ?: stringResource(R.string.header_range, RADIUS_KM),
                 style = MonoText.label,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -7,6 +7,7 @@
     <string name="logo_head">HEAD</string>
     <string name="header_updated">ACTUALIZADO %1$s</string>
     <string name="header_range">RANGO %1$d KM</string>
+    <string name="header_position_range">%1$s · RANGO %2$d KM</string>
     <string name="action_refresh">Refrescar</string>
 
     <!-- Radar -->
@@ -49,9 +50,9 @@
 
     <!-- Tarjeta -->
     <string name="card_header">EN CABECERA</string>
-    <string name="card_altitude">ALTITUD</string>
-    <string name="card_speed">VELOCIDAD</string>
-    <string name="card_distance">DISTANCIA</string>
+    <string name="card_altitude">ALT.</string>
+    <string name="card_speed">VEL.</string>
+    <string name="card_distance">DIST.</string>
     <string name="card_phase">FASE</string>
     <string name="card_route_loading">··· → ···</string>
     <string name="value_unknown">—</string>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.alvarez.overhead.domain.error.DataError
 import com.alvarez.overhead.domain.error.NearbyError
 import com.alvarez.overhead.domain.model.FlightPhase
+import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.query.InvalidReason
 import java.time.LocalTime
 
@@ -31,12 +32,18 @@ sealed interface RadarState {
     /** Localizando y consultando la zona (una sola llamada al use case). */
     data object Loading : RadarState
 
-    data object Empty : RadarState
+    /** Ningún avión en vuelo en la zona; [center] es su centro redondeado. */
+    data class Empty(val center: GeoPoint) : RadarState
 
     data class Error(val error: NearbyError) : RadarState
 
-    data class Success(val flights: List<FlightCardUi>, val isRefreshing: Boolean, val updatedAt: LocalTime) :
-        RadarState
+    /** [center] es el centro redondeado de la zona consultada, el que se envía a la API (SPEC-0001 RN-1). */
+    data class Success(
+        val flights: List<FlightCardUi>,
+        val center: GeoPoint,
+        val isRefreshing: Boolean,
+        val updatedAt: LocalTime,
+    ) : RadarState
 }
 
 @Immutable

@@ -11,6 +11,7 @@ import com.alvarez.overhead.domain.error.DataError
 import com.alvarez.overhead.domain.error.LocationError
 import com.alvarez.overhead.domain.error.NearbyError
 import com.alvarez.overhead.domain.model.FlightPhase
+import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.model.flightLevel
 import com.alvarez.overhead.domain.query.InvalidReason
 import com.alvarez.overhead.presentation.theme.OverHeadTheme
@@ -34,6 +35,12 @@ fun formatThousands(value: Int): String = NumberFormat.getIntegerInstance(spanis
 fun formatOneDecimal(value: Double): String = String.format(spanish, "%.1f", value)
 
 fun formatTime(time: LocalTime): String = time.format(timeFormatter)
+
+/**
+ * Coordenadas con punto decimal («42.81, -1.68»): con coma decimal se confundirían con el separador.
+ * Ya vienen redondeadas a 2 decimales por la zona (SPEC-0001 RN-1).
+ */
+fun formatCoordinates(point: GeoPoint): String = String.format(Locale.ROOT, "%.2f, %.2f", point.lat, point.lon)
 
 /** 42.3 → «042». */
 fun formatHeading(degrees: Double): String = "%03d".format(spanish, degrees.roundToInt().mod(FULL_CIRCLE_DEG))

@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -191,41 +193,45 @@ private fun RouteTitle(card: FlightCardUi) {
     }
 }
 
+/**
+ * Datos del vuelo con el ancho de su contenido. Si no caben en una línea (pantalla estrecha o letra grande
+ * del sistema), pasan a la siguiente en lugar de partirse a media palabra.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TelemetryRow(card: FlightCardUi, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Telemetry(stringResource(R.string.card_altitude), altitudeText(card.altitudeFeet), Modifier.weight(1f))
-        Telemetry(stringResource(R.string.card_speed), speedText(card.groundSpeedKt), Modifier.weight(1f))
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Telemetry(stringResource(R.string.card_altitude), altitudeText(card.altitudeFeet))
+        Telemetry(stringResource(R.string.card_speed), speedText(card.groundSpeedKt))
         card.distanceKm?.let { km ->
             Telemetry(
                 label = stringResource(R.string.card_distance),
                 value = distanceText(km),
-                modifier = Modifier.weight(1f),
                 valueColor = if (card.isHeader) MaterialTheme.colorScheme.primary else Color.Unspecified,
             )
         }
         Telemetry(
             label = stringResource(R.string.card_phase),
             value = phaseText(card.phase, card.verticalRateFpm),
-            modifier = Modifier.weight(1f),
             valueColor = phaseColor(card.phase),
         )
     }
 }
 
 @Composable
-private fun Telemetry(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    valueColor: Color = Color.Unspecified,
-) {
-    Column(modifier = modifier) {
-        Text(text = label, style = MonoText.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Telemetry(label: String, value: String, valueColor: Color = Color.Unspecified) {
+    Column {
+        Text(text = label, style = MonoText.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         Text(
             text = value,
             style = MonoText.value,
             color = valueColor.takeOrElse { MaterialTheme.colorScheme.onSurface },
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

@@ -17,6 +17,7 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -48,6 +49,9 @@ class FusedLocationRepository @Inject constructor(
         }
     }
 
+    // await(CancellationTokenSource) de kotlinx-coroutines-play-services es experimental, pero es la pieza que
+    // cancela la petición al proveedor cuando se cancela la corrutina (ADR-0005, ADR-0007).
+    @OptIn(ExperimentalCoroutinesApi::class)
     @SuppressLint("MissingPermission") // Se comprueba en currentLocation().
     private suspend fun currentFix(): Location? {
         val cancellation = CancellationTokenSource()

@@ -6,8 +6,8 @@ import com.alvarez.overhead.domain.error.LocationError
 import com.alvarez.overhead.domain.error.NearbyError
 import com.alvarez.overhead.domain.model.Altitude
 import com.alvarez.overhead.domain.model.GeoPoint
-import com.alvarez.overhead.domain.model.NearbyAircraft
 import com.alvarez.overhead.domain.model.NearbyArea
+import com.alvarez.overhead.domain.model.NearbyFlights
 import com.alvarez.overhead.domain.nearby
 import com.alvarez.overhead.domain.repository.AircraftRepository
 import com.alvarez.overhead.domain.repository.LocationRepository
@@ -36,6 +36,19 @@ class GetNearbyAircraftUseCaseTest {
 
         // Then
         coVerify(exactly = 1) { aircraftRepository.nearby(NearbyArea.around(userLocation)) }
+    }
+
+    @Test
+    fun `given a location when invoked then it returns the rounded area it queried`() = runTest {
+        // Given
+        coEvery { locationRepository.currentLocation() } returns Result.Success(userLocation)
+        coEvery { aircraftRepository.nearby(any()) } returns Result.Success(emptyList())
+
+        // When
+        val result = useCase()
+
+        // Then
+        assertEquals(NearbyArea.around(userLocation), (result as Result.Success).value.area)
     }
 
     @Test
@@ -104,6 +117,6 @@ class GetNearbyAircraftUseCaseTest {
         assertEquals(Result.Failure(NearbyError.Data(DataError.RateLimited)), result)
     }
 
-    private fun Result<List<NearbyAircraft>, NearbyError>.hexes(): List<String> =
-        (this as Result.Success).value.map { it.aircraft.hex }
+    private fun Result<NearbyFlights, NearbyError>.hexes(): List<String> =
+        (this as Result.Success).value.flights.map { it.aircraft.hex }
 }
