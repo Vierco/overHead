@@ -29,9 +29,10 @@ Propuesta — 2026-12-01
 - El `Mutex` **no** se mantiene durante la llamada de red, para no bloquear la cancelación ni serializar
   consultas distintas.
 
-### 2. Caché de consultas de aviones (`@Singleton`): **TTL de 2 minutos**, máximo 20 entradas
+### 2. Cachés de consultas de aviones (`@Singleton`): **TTL de 2 minutos**, máximo 20 entradas cada una
 
-Una única constante: `QUERY_CACHE_TTL = 2.minutes`.
+Una única constante, `CachePolicy.QUERY_TTL = 2.minutes`, para dos instancias de `TtlCache` (radar y
+búsqueda), separadas porque guardan tipos distintos.
 
 | Query | Clave | Ejemplo |
 |---|---|---|

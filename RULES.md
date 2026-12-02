@@ -99,7 +99,7 @@ pesa en el APK (AGENTS.md §3).
 
 - Detalles en AGENTS.md §13 y ADR-0004.
 - `TtlCache` está en memoria, es `@Singleton` y protege el mapa con un `Mutex`.
-- Caché **por query** con TTL de **2 minutos** (`QUERY_CACHE_TTL`):
+- Caché **por query** con TTL de **2 minutos** (`CachePolicy.QUERY_TTL`):
   - Búsqueda: la clave es el indicativo normalizado (`CALLSIGN:IBE654`).
   - Radar: la clave es la zona (`AREA:40.47,-3.56,50`).
 - Rutas: la clave es el indicativo normalizado, con TTL de sesión (6 h). Se cachea también «sin
