@@ -179,11 +179,7 @@ private fun RouteTitle(card: FlightCardUi) {
             Text(text = route.destination, style = style, color = MaterialTheme.colorScheme.onSurface)
         }
 
-        RouteUi.Loading -> Text(
-            text = stringResource(R.string.card_route_loading),
-            style = style,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        RouteUi.Loading -> RouteSkeleton(height = Sizes.icon)
 
         RouteUi.Unknown -> Text(
             text = card.callsign ?: card.registration ?: card.hex,

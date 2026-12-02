@@ -50,6 +50,7 @@ import com.alvarez.overhead.domain.model.GeoPoint
 import com.alvarez.overhead.domain.model.NearbyArea
 import com.alvarez.overhead.presentation.components.CallsignSearchField
 import com.alvarez.overhead.presentation.components.FlightCard
+import com.alvarez.overhead.presentation.components.LoadingCards
 import com.alvarez.overhead.presentation.components.Pill
 import com.alvarez.overhead.presentation.components.RadarScope
 import com.alvarez.overhead.presentation.components.StatusMessage
@@ -62,6 +63,7 @@ import com.alvarez.overhead.presentation.theme.Sizes
 import com.alvarez.overhead.presentation.theme.Spacing
 
 private const val RADIUS_KM = NearbyArea.DEFAULT_RADIUS_KM
+private const val RADAR_SKELETON_CARDS = 3
 
 /**
  * Pantalla principal sin estado (SPEC-0001, DESIGN.md): radar → «Búsqueda por ICAO» → tarjetas. Al escribir,
@@ -222,7 +224,7 @@ private fun LazyListScope.radarItems(
         }
 
         RadarState.Loading -> item(key = "state") {
-            StatusMessage(message = stringResource(R.string.state_loading), showProgress = true)
+            LoadingCards(description = stringResource(R.string.state_loading), count = RADAR_SKELETON_CARDS)
         }
 
         is RadarState.Empty -> item(key = "state") {
@@ -277,8 +279,12 @@ private fun LazyListScope.searchItems(search: SearchState, onRetrySearch: () -> 
             )
         }
 
-        // Idle, Loading (progreso bajo la caja) e Invalid (ayuda bajo la caja): no ocupan la lista.
-        SearchState.Idle, SearchState.Loading, is SearchState.Invalid -> Unit
+        SearchState.Loading -> item(key = "state") {
+            LoadingCards(description = stringResource(R.string.search_loading), count = 1)
+        }
+
+        // Idle e Invalid (ayuda bajo la caja): no ocupan la lista.
+        SearchState.Idle, is SearchState.Invalid -> Unit
     }
 }
 

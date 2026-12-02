@@ -1,6 +1,5 @@
 package com.alvarez.overhead.presentation.components
 
-import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -36,7 +35,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -148,11 +146,7 @@ private class RadarMotion(val sweepDeg: State<Float>, val drift: State<Float>)
 /** Animación decorativa, salvo que el usuario haya desactivado las animaciones del sistema. */
 @Composable
 private fun rememberRadarMotion(): RadarMotion {
-    val context = LocalContext.current
-    val enabled = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-    }
-    if (!enabled) {
+    if (!rememberAnimationsEnabled()) {
         return remember { RadarMotion(mutableFloatStateOf(0f), mutableFloatStateOf(0f)) }
     }
     val transition = rememberInfiniteTransition(label = "radar")

@@ -52,7 +52,10 @@ import com.alvarez.overhead.domain.model.CardinalDirection
 import com.alvarez.overhead.domain.model.FlightPhase
 import com.alvarez.overhead.domain.model.Wind
 import com.alvarez.overhead.domain.model.knotsToKmh
+import com.alvarez.overhead.presentation.components.DetailSkeleton
 import com.alvarez.overhead.presentation.components.Pill
+import com.alvarez.overhead.presentation.components.RouteSkeleton
+import com.alvarez.overhead.presentation.components.SkeletonBlock
 import com.alvarez.overhead.presentation.components.StatusMessage
 import com.alvarez.overhead.presentation.components.altitudeText
 import com.alvarez.overhead.presentation.components.distanceText
@@ -104,10 +107,7 @@ fun DetailContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             when (val aircraft = state.aircraft) {
-                AircraftState.Loading -> StatusMessage(
-                    message = stringResource(R.string.detail_loading),
-                    showProgress = true,
-                )
+                AircraftState.Loading -> DetailSkeleton(description = stringResource(R.string.detail_loading))
 
                 AircraftState.NotFound -> StatusMessage(
                     message = stringResource(R.string.detail_not_found),
@@ -202,7 +202,7 @@ private fun PhotoCard(photo: SectionState<AircraftPhoto>, title: String, onOpenP
                     modifier = Modifier.fillMaxSize(),
                 )
 
-                SectionState.Loading -> PhotoPlaceholder(label = null)
+                SectionState.Loading -> SkeletonBlock(modifier = Modifier.fillMaxSize(), shape = Radius.medium)
 
                 SectionState.Unavailable -> PhotoPlaceholder(label = stringResource(R.string.detail_no_photo))
             }
@@ -297,11 +297,7 @@ private fun RouteTitle(route: SectionState<RouteDetailUi>) {
             Text(text = route.value.destinationCode, style = style, color = MaterialTheme.colorScheme.onSurface)
         }
 
-        SectionState.Loading -> Text(
-            text = stringResource(R.string.card_route_loading),
-            style = style,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SectionState.Loading -> RouteSkeleton(height = Sizes.icon)
 
         SectionState.Unavailable -> Text(
             text = stringResource(R.string.detail_route_unavailable),

@@ -34,6 +34,7 @@
     <string name="search_invalid_too_long">Un indicativo tiene como mucho 8 caracteres</string>
     <string name="search_empty_title">%1$s no está en el aire ahora mismo</string>
     <string name="search_empty_hint">Usa el indicativo ICAO (IBE, no IB)</string>
+    <string name="search_loading">Buscando el vuelo…</string>
 
     <!-- Sección de vuelos -->
     <string name="section_overhead">VUELOS OVERHEAD</string>
@@ -54,7 +55,6 @@
     <string name="card_speed">VEL.</string>
     <string name="card_distance">DIST.</string>
     <string name="card_phase">FASE</string>
-    <string name="card_route_loading">··· → ···</string>
     <string name="value_unknown">—</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_knots">%1$s kt</string>

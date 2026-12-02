@@ -239,15 +239,21 @@ radius:
 |---|---|
 | Permiso necesario | Radar vacío atenuado + explicación + botón `primary` «Permitir ubicación» |
 | Permiso denegado | Igual, con «Abrir ajustes» |
-| Localizando / Cargando | Radar con el barrido animado + «Localizando…» o «Buscando aviones…» |
+| Cargando (incluye localizar) | Radar con el barrido animado + **3 tarjetas skeleton** |
+| Refrescando con lista | La lista anterior sigue visible con el indicador de deslizar (sin skeleton) |
 | Vacío | Radar vacío + «Ningún avión en vuelo sobre ti ahora mismo» + «Refrescar» |
 | Error | Icono + mensaje + «Reintentar» |
-| Éxito | Radar + lista |
-| Búsqueda: cargando | Indicador lineal bajo la caja |
+| Éxito | Radar + lista. La ruta de cada tarjeta muestra una barra skeleton hasta que llega |
+| Búsqueda: cargando | Indicador lineal bajo la caja + **1 tarjeta skeleton** |
 | Búsqueda: vacío | Icono + «IBE3412 no está en el aire ahora mismo» + pista «Usa el indicativo ICAO (IBE, no IB)» |
 | Búsqueda: error | Icono + mensaje + «Reintentar» |
+| Detalle: cargando | **Skeleton** de foto, tarjeta de ruta y telemetría; la foto y la ruta, por separado, también |
 
 Siempre hay icono y texto: ningún estado se comunica solo con color.
+
+**Skeleton:** bloques `surfaceVariant` con un brillo hacia `surface` (`rememberShimmerBrush`) y la misma forma
+que el contenido que sustituyen. Para TalkBack, cada grupo es un único elemento que anuncia qué se está
+cargando; los bloques no se leen. Con las animaciones del sistema desactivadas, los bloques salen sin brillo.
 
 ---
 
