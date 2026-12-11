@@ -8,7 +8,7 @@
 Radar de los vuelos que pasan sobre ti, búsqueda por indicativo ICAO y detalle de cada vuelo.
 
 `Android nativo` · `Kotlin` · `Jetpack Compose` · `Clean Architecture + MVVM` · `Hilt` · `Retrofit` ·
-`Coroutines/Flow` · `145 tests`
+`Coroutines/Flow` · `149 tests`
 
 | Radar y vuelos cercanos | Detalle de un vuelo |
 |---|---|
@@ -232,7 +232,7 @@ git clone https://github.com/Vierco/overHead.git
 
 ## Tests
 
-**145 tests JVM** (Domain 62, Data 53 y Presentation 30), todos deterministas: sin red, sin `delay` real y sin
+**149 tests JVM** (Domain 62, Data 53 y Presentation 34), todos deterministas: sin red, sin `delay` real y sin
 reloj del sistema.
 
 | Capa | Qué se prueba | Herramientas |

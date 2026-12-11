@@ -264,7 +264,7 @@ class MainViewModelTest {
             viewModel.onSearch()
 
             // Then
-            assertEquals(SearchState.Loading, awaitItem())
+            assertEquals(SearchState.Loading(), awaitItem())
             assertIs<SearchState.Success>(awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -411,10 +411,130 @@ class MainViewModelTest {
         assertEquals(listOf("aaaaaa"), (viewModel.uiState.value.radar as RadarState.Success).flights.map { it.hex })
     }
 
+    @Test
+    fun `given a slow radar when it keeps loading then the message changes at 3 and 6 seconds`() = runTest {
+        // Given
+        coEvery { getNearbyAircraft() } coAnswers {
+            delay(10_000)
+            nearbyResult(nearby("aaaaaa", 5.0))
+        }
+        val viewModel = viewModel()
+        val stages = recordRadarStages(viewModel)
+
+        // When
+        viewModel.onPermissionChecked(granted = true)
+        advanceTimeBy(2_999)
+        runCurrent()
+        val beforeFirstHint = stages.last()
+        advanceTimeBy(1)
+        runCurrent()
+        val firstHint = stages.last()
+        advanceTimeBy(3_000)
+        runCurrent()
+        val secondHint = stages.last()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(LoadingStage.INITIAL, beforeFirstHint)
+        assertEquals(LoadingStage.LOCATING, firstHint)
+        assertEquals(LoadingStage.RECEIVING, secondHint)
+        assertIs<RadarState.Success>(viewModel.uiState.value.radar)
+    }
+
+    @Test
+    fun `given a fast radar when it loads then no message is shown`() = runTest {
+        // Given
+        coEvery { getNearbyAircraft() } coAnswers {
+            delay(2_000)
+            nearbyResult(nearby("aaaaaa", 5.0))
+        }
+        val viewModel = viewModel()
+        val stages = recordRadarStages(viewModel)
+
+        // When
+        viewModel.onPermissionChecked(granted = true)
+        advanceUntilIdle()
+        advanceTimeBy(10_000)
+
+        // Then
+        assertEquals(setOf(LoadingStage.INITIAL), stages.toSet())
+        assertIs<RadarState.Success>(viewModel.uiState.value.radar)
+    }
+
+    @Test
+    fun `given a slow search when it keeps loading then the message changes at 3 and 6 seconds`() = runTest {
+        // Given
+        coEvery { searchFlight(any()) } coAnswers {
+            delay(10_000)
+            Result.Success(listOf(aircraft(callsign = "IBE0654")))
+        }
+        val viewModel = viewModel()
+        val stages = recordSearchStages(viewModel)
+
+        // When
+        viewModel.onQueryChange("IBE0654")
+        viewModel.onSearch()
+        runCurrent()
+        advanceTimeBy(3_000)
+        runCurrent()
+        val firstHint = stages.last()
+        advanceTimeBy(3_000)
+        runCurrent()
+        val secondHint = stages.last()
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(LoadingStage.INITIAL, stages.first())
+        assertEquals(LoadingStage.LOCATING, firstHint)
+        assertEquals(LoadingStage.RECEIVING, secondHint)
+        assertIs<SearchState.Success>(viewModel.uiState.value.search)
+    }
+
+    @Test
+    fun `given a message on screen when a newer search starts then it starts again without message`() = runTest {
+        // Given
+        coEvery { searchFlight(any()) } coAnswers {
+            delay(10_000)
+            Result.Success(emptyList())
+        }
+        val viewModel = viewModel()
+        viewModel.onQueryChange("IBE0654")
+        viewModel.onSearch()
+        runCurrent()
+        advanceTimeBy(4_000)
+        runCurrent()
+        val beforeNewSearch = viewModel.uiState.value.search
+
+        // When
+        viewModel.onQueryChange("VLG1234")
+        viewModel.onSearch()
+        runCurrent()
+
+        // Then
+        assertEquals(SearchState.Loading(LoadingStage.LOCATING), beforeNewSearch)
+        assertEquals(SearchState.Loading(LoadingStage.INITIAL), viewModel.uiState.value.search)
+    }
+
     private val area = NearbyArea.around(GeoPoint(lat = 40.4719, lon = -3.5626))
 
     private fun nearbyResult(vararg flights: NearbyAircraft): Result<NearbyFlights, NearbyError> =
         Result.Success(NearbyFlights(area = area, flights = flights.toList()))
+
+    private fun TestScope.recordRadarStages(viewModel: MainViewModel): List<LoadingStage> {
+        val seen = mutableListOf<LoadingStage>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect { state -> (state.radar as? RadarState.Loading)?.let { seen += it.stage } }
+        }
+        return seen
+    }
+
+    private fun TestScope.recordSearchStages(viewModel: MainViewModel): List<LoadingStage> {
+        val seen = mutableListOf<LoadingStage>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect { state -> (state.search as? SearchState.Loading)?.let { seen += it.stage } }
+        }
+        return seen
+    }
 
     private fun TestScope.recordRadarHexes(viewModel: MainViewModel): List<List<String>> {
         val seen = mutableListOf<List<String>>()

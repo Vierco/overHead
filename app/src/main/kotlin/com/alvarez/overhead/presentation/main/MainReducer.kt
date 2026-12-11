@@ -16,6 +16,8 @@ import kotlin.math.roundToInt
 internal sealed interface RadarUpdate {
     data object Started : RadarUpdate
 
+    data class Slow(val stage: LoadingStage) : RadarUpdate
+
     data class Loaded(val result: NearbyFlights, val at: LocalTime) : RadarUpdate
 
     data class Failed(val error: NearbyError) : RadarUpdate
@@ -30,6 +32,8 @@ internal sealed interface SearchUpdate {
 
     data object Started : SearchUpdate
 
+    data class Slow(val stage: LoadingStage) : SearchUpdate
+
     data class Loaded(val callsign: String, val flights: List<Aircraft>) : SearchUpdate
 
     data class Failed(val error: DataError) : SearchUpdate
@@ -38,7 +42,9 @@ internal sealed interface SearchUpdate {
 }
 
 internal fun RadarState.reduce(update: RadarUpdate): RadarState = when (update) {
-    RadarUpdate.Started -> if (this is RadarState.Success) copy(isRefreshing = true) else RadarState.Loading
+    RadarUpdate.Started -> if (this is RadarState.Success) copy(isRefreshing = true) else RadarState.Loading()
+
+    is RadarUpdate.Slow -> if (this is RadarState.Loading) copy(stage = update.stage) else this
 
     is RadarUpdate.Loaded -> if (update.result.flights.isEmpty()) {
         RadarState.Empty(center = update.result.area.center)
@@ -65,7 +71,9 @@ internal fun SearchState.reduce(update: SearchUpdate): SearchState = when (updat
 
     is SearchUpdate.Invalid -> SearchState.Invalid(update.reason)
 
-    SearchUpdate.Started -> SearchState.Loading
+    SearchUpdate.Started -> SearchState.Loading()
+
+    is SearchUpdate.Slow -> if (this is SearchState.Loading) copy(stage = update.stage) else this
 
     is SearchUpdate.Loaded -> if (update.flights.isEmpty()) {
         SearchState.Empty(update.callsign)

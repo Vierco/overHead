@@ -266,6 +266,10 @@ Siempre hay icono y texto: ningún estado se comunica solo con color.
 que el contenido que sustituyen. Para TalkBack, cada grupo es un único elemento que anuncia qué se está
 cargando; los bloques no se leen. Con las animaciones del sistema desactivadas, los bloques salen sin brillo.
 
+**Letrero de carga lenta:** si la carga del radar o de una búsqueda supera los 3 s, aparece sobre los
+skeletons un texto `bodyMedium` en `onSurfaceVariant` («Localizando vuelos activos…», y a los 6 s «Recibiendo
+datos…»), con fundido si las animaciones están activas. TalkBack lo anuncia al cambiar.
+
 ---
 
 ## Adaptaciones respecto a Stitch
