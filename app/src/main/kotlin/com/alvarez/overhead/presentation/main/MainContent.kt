@@ -1,6 +1,7 @@
 package com.alvarez.overhead.presentation.main
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -142,7 +143,7 @@ fun MainContent(
                     CallsignSearchField(
                         query = state.query,
                         invalidReason = (state.search as? SearchState.Invalid)?.reason,
-                        isSearching = !radarMode && state.search == SearchState.Loading,
+                        isSearching = !radarMode && state.search is SearchState.Loading,
                         onQueryChange = onQueryChange,
                         onSearch = {
                             hideKeyboard()
@@ -179,6 +180,13 @@ private fun RadarState.center(): GeoPoint? = when (this) {
 
 private fun RadarState.canRefresh(): Boolean =
     this !is RadarState.PermissionRequired && this !is RadarState.PermissionDenied
+
+@StringRes
+private fun LoadingStage.labelRes(): Int? = when (this) {
+    LoadingStage.INITIAL -> null
+    LoadingStage.LOCATING -> R.string.loading_slow_locating
+    LoadingStage.RECEIVING -> R.string.loading_slow_receiving
+}
 
 private fun LazyListScope.radarItems(
     radar: RadarState,
@@ -219,8 +227,12 @@ private fun LazyListScope.radarItems(
             )
         }
 
-        RadarState.Loading -> item(key = "state") {
-            LoadingCards(description = stringResource(R.string.state_loading), count = RADAR_SKELETON_CARDS)
+        is RadarState.Loading -> item(key = "state") {
+            LoadingCards(
+                description = stringResource(R.string.state_loading),
+                count = RADAR_SKELETON_CARDS,
+                label = radar.stage.labelRes()?.let { stringResource(it) },
+            )
         }
 
         is RadarState.Empty -> item(key = "state") {
@@ -275,8 +287,12 @@ private fun LazyListScope.searchItems(search: SearchState, onRetrySearch: () -> 
             )
         }
 
-        SearchState.Loading -> item(key = "state") {
-            LoadingCards(description = stringResource(R.string.search_loading), count = 1)
+        is SearchState.Loading -> item(key = "state") {
+            LoadingCards(
+                description = stringResource(R.string.search_loading),
+                count = 1,
+                label = search.stage.labelRes()?.let { stringResource(it) },
+            )
         }
 
         SearchState.Idle, is SearchState.Invalid -> Unit

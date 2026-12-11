@@ -200,16 +200,18 @@ Comportamiento verificado contra las APIs reales el 2026-12-01:
 data class MainUiState(
     val query: String = "",                    // texto tal como lo escribe el usuario
     val mode: MainMode = MainMode.RADAR,       // SEARCH en cuanto la query normalizada no está vacía
-    val radar: RadarState = RadarState.Loading,
+    val radar: RadarState = RadarState.Loading(),
     val search: SearchState = SearchState.Idle,
 )
 
 enum class MainMode { RADAR, SEARCH }
 
+enum class LoadingStage { INITIAL, LOCATING, RECEIVING }          // RN de carga lenta: 3 s y 6 s
+
 sealed interface RadarState {
     data object PermissionRequired : RadarState
     data object PermissionDenied : RadarState                            // denegado para siempre → abrir Ajustes
-    data object Loading : RadarState                                     // localizando y consultando: una sola llamada
+    data class Loading(val stage: LoadingStage = LoadingStage.INITIAL) : RadarState // localizando y consultando
     data object Empty : RadarState
     data class Error(val error: NearbyError) : RadarState
     data class Success(
@@ -222,7 +224,7 @@ sealed interface RadarState {
 sealed interface SearchState {
     data object Idle : SearchState
     data class Invalid(val reason: InvalidReason) : SearchState         // ayuda bajo la caja (RN-11), sin red
-    data object Loading : SearchState
+    data class Loading(val stage: LoadingStage = LoadingStage.INITIAL) : SearchState
     data class Empty(val callsign: String) : SearchState                // «IBE3412 no está en el aire ahora mismo»
     data class Error(val error: DataError) : SearchState
     data class Success(val flights: List<FlightCardUi>) : SearchState
@@ -232,15 +234,20 @@ sealed interface SearchState {
 *«Localizando» y «Cargando» se muestran como un único estado (`Loading`, «Buscando aviones encima de
 ti…») porque `GetNearbyAircraftUseCase` obtiene la ubicación y consulta la zona en la misma llamada.*
 
+**Carga lenta (radar y búsqueda).** Si la carga sigue a los **3 s**, aparece sobre los skeletons el letrero
+«Localizando vuelos activos…»; a los **6 s** cambia a «Recibiendo datos…». El temporizador vive en el
+ViewModel y se cancela al llegar el resultado o al empezar otra carga, que vuelve a empezar sin letrero. Los
+refrescos con lista visible no lo muestran (siguen con el indicador de deslizar).
+
 | Modo | Estado | UI |
 |---|---|---|
 | Radar | Permiso necesario / denegado | Explicación + «Permitir ubicación» o «Abrir ajustes» (la caja sigue usable) |
-| Radar | Cargando (incluye localizar) | Radar con barrido + «Buscando aviones encima de ti…» |
+| Radar | Cargando (incluye localizar) | Radar con barrido + skeletons; letrero de carga lenta a los 3 s y 6 s |
 | Radar | Vacío | «Ningún avión en vuelo sobre ti ahora mismo» + Refrescar |
 | Radar | Error | Mensaje + Reintentar |
 | Radar | Éxito | Radar con aviones + tarjetas |
 | Búsqueda | Idle | Solo con query inválida: ayuda bajo la caja |
-| Búsqueda | Loading | Indicador bajo la caja |
+| Búsqueda | Loading | Indicador bajo la caja + skeleton; letrero de carga lenta a los 3 s y 6 s |
 | Búsqueda | Vacío | «IBE3412 no está en el aire ahora mismo» + pista: «Usa el indicativo ICAO (IBE, no IB)» |
 | Búsqueda | Error | Mensaje + Reintentar |
 | Búsqueda | Éxito | Tarjetas |
@@ -445,6 +452,8 @@ muestra el indicativo.
   - Permiso → refresco.
   - Estados.
   - Reintentar.
+  - Carga lenta: letrero a los 3 s y a los 6 s en radar y búsqueda; sin letrero si tarda menos de 3 s; una
+    búsqueda nueva vuelve a empezar sin letrero.
 
 ## Dependencias
 

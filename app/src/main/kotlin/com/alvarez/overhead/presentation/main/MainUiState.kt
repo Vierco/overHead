@@ -12,7 +12,7 @@ import java.time.LocalTime
 data class MainUiState(
     val query: String = "",
     val mode: MainMode = MainMode.RADAR,
-    val radar: RadarState = RadarState.Loading,
+    val radar: RadarState = RadarState.Loading(),
     val search: SearchState = SearchState.Idle,
 )
 
@@ -20,13 +20,15 @@ enum class MainMode { RADAR, SEARCH }
 
 enum class LocationPermission { UNKNOWN, GRANTED, REQUIRED, PERMANENTLY_DENIED }
 
+enum class LoadingStage { INITIAL, LOCATING, RECEIVING }
+
 @Immutable
 sealed interface RadarState {
     data object PermissionRequired : RadarState
 
     data object PermissionDenied : RadarState
 
-    data object Loading : RadarState
+    data class Loading(val stage: LoadingStage = LoadingStage.INITIAL) : RadarState
 
     data class Empty(val center: GeoPoint) : RadarState
 
@@ -46,7 +48,7 @@ sealed interface SearchState {
 
     data class Invalid(val reason: InvalidReason) : SearchState
 
-    data object Loading : SearchState
+    data class Loading(val stage: LoadingStage = LoadingStage.INITIAL) : SearchState
 
     data class Empty(val callsign: String) : SearchState
 

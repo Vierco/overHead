@@ -1,10 +1,16 @@
 package com.alvarez.overhead.presentation.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -73,16 +80,41 @@ fun SkeletonBlock(modifier: Modifier = Modifier, brush: Brush = rememberShimmerB
 }
 
 @Composable
-fun LoadingCards(description: String, count: Int, modifier: Modifier = Modifier) {
+fun LoadingCards(description: String, count: Int, modifier: Modifier = Modifier, label: String? = null) {
     val brush = rememberShimmerBrush()
     Column(
         modifier = modifier.clearAndSetSemantics {
-            contentDescription = description
+            contentDescription = label ?: description
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        repeat(count) { FlightCardSkeleton(brush) }
+        LoadingLabel(label)
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            repeat(count) { FlightCardSkeleton(brush) }
+        }
+    }
+}
+
+@Composable
+private fun LoadingLabel(label: String?) {
+    val animated = rememberAnimationsEnabled()
+    AnimatedContent(
+        targetState = label,
+        transitionSpec = {
+            if (animated) fadeIn() togetherWith fadeOut() else EnterTransition.None togetherWith ExitTransition.None
+        },
+        label = "loadingLabel",
+    ) { text ->
+        if (text != null) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = Spacing.md),
+            )
+        }
     }
 }
 
@@ -178,6 +210,19 @@ private fun SkeletonCard(content: @Composable () -> Unit) {
 @Composable
 private fun LoadingCardsPreview() {
     OverHeadTheme { LoadingCards(description = "Buscando aviones", count = 2, modifier = Modifier.padding(16.dp)) }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF8F7F4)
+@Composable
+private fun LoadingCardsSlowPreview() {
+    OverHeadTheme {
+        LoadingCards(
+            description = "Buscando aviones",
+            count = 1,
+            modifier = Modifier.padding(16.dp),
+            label = "Recibiendo datos…",
+        )
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFF8F7F4)

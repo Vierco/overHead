@@ -13,6 +13,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -55,7 +57,7 @@ class MainViewModel @Inject constructor(
     private val radarState: Flow<RadarState> = refreshRequests
         .filter { it > 0 }
         .flatMapLatest { radarUpdates() }
-        .scan<RadarUpdate, RadarState>(RadarState.Loading) { state, update -> state.reduce(update) }
+        .scan<RadarUpdate, RadarState>(RadarState.Loading()) { state, update -> state.reduce(update) }
 
     private val searchState: Flow<SearchState> = merge(
         queryText.debounce { text -> if (CallsignQuery.normalize(text).isEmpty()) 0L else SEARCH_DEBOUNCE_MS },
@@ -122,7 +124,10 @@ class MainViewModel @Inject constructor(
 
     private fun radarUpdates(): Flow<RadarUpdate> = channelFlow {
         send(RadarUpdate.Started)
-        when (val result = getNearbyAircraft()) {
+        val slowHints = launchSlowHints { stage -> send(RadarUpdate.Slow(stage)) }
+        val nearby = getNearbyAircraft()
+        slowHints.cancel()
+        when (val result = nearby) {
             is Result.Failure -> send(RadarUpdate.Failed(result.error))
 
             is Result.Success -> {
@@ -148,7 +153,10 @@ class MainViewModel @Inject constructor(
             return@channelFlow
         }
         send(SearchUpdate.Started)
-        when (val result = searchFlight(query)) {
+        val slowHints = launchSlowHints { stage -> send(SearchUpdate.Slow(stage)) }
+        val found = searchFlight(query)
+        slowHints.cancel()
+        when (val result = found) {
             is Result.Failure -> send(SearchUpdate.Failed(result.error))
 
             is Result.Success -> {
@@ -170,8 +178,15 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private fun CoroutineScope.launchSlowHints(onStage: suspend (LoadingStage) -> Unit): Job = launch {
+        delay(SLOW_HINT_FIRST_MS)
+        onStage(LoadingStage.LOCATING)
+        delay(SLOW_HINT_SECOND_MS)
+        onStage(LoadingStage.RECEIVING)
+    }
+
     private fun RadarState.gatedBy(permission: LocationPermission): RadarState = when (permission) {
-        LocationPermission.UNKNOWN -> RadarState.Loading
+        LocationPermission.UNKNOWN -> RadarState.Loading()
         LocationPermission.REQUIRED -> RadarState.PermissionRequired
         LocationPermission.PERMANENTLY_DENIED -> RadarState.PermissionDenied
         LocationPermission.GRANTED -> this
@@ -182,5 +197,7 @@ class MainViewModel @Inject constructor(
     companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
         const val MAX_PARALLEL_ROUTES = 4
+        const val SLOW_HINT_FIRST_MS = 3_000L
+        const val SLOW_HINT_SECOND_MS = 3_000L
     }
 }
